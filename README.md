@@ -1,0 +1,35 @@
+# tititico 的小项目
+
+一些随手做的网页小玩意儿，点开就能玩。
+
+主页：https://tititico.github.io/
+
+## 项目
+
+| 项目 | 简介 | 地址 |
+|---|---|---|
+| 生命灵数 | 输入出生日期，算出生命灵数、九宫格连线和今年的流年运势。主题色会跟着算出来的灵数变。支持中文 / 日本語 / English。 | [/number/](https://tititico.github.io/number/) |
+| 抓小猪 | 3D 三消小游戏：在 1 分钟内消掉桌上堆成小山的甜点，找到藏在最底下的小猪。 | [/piggy/](https://tititico.github.io/piggy/) |
+| 三消小游戏 | 经典 8×8 三消，可以换成自己的照片当方块。有无尽模式和限时 60 秒模式，支持手机滑动。 | [/match3/](https://tititico.github.io/match3/) |
+| 暗规则 | 推理小游戏：点卡片侦查，猜出藏起来的规则，再通过 8 题考试。每天一条新规则，也可以无限练习。 | [/hidden-rule/](https://tititico.github.io/hidden-rule/) |
+| 二维码生成器 | 输入链接或文字实时生成二维码，可调颜色、纠错等级，下载 PNG / SVG。 | [/qrcode/](https://tititico.github.io/qrcode/) |
+
+## 说明
+- 全部是纯静态网页（HTML / CSS / JavaScript），没有后端，也不需要构建，用 GitHub Pages 直接发布。
+- 所有计算都在浏览器里完成，不收集、不上传任何数据。成绩、设置之类的只保存在玩家自己的浏览器里。
+- 抓小猪用到的 3D 库（three.js）从 jsDelivr 加载，暗规则的字体从 Google Fonts 加载，所以这两个需要联网；字体加载不了时会换成系统字体，不影响使用。
+
+## 目录结构
+```
+index.html      首页（项目导航）
+number/         生命灵数
+piggy/          抓小猪
+match3/         三消小游戏
+hidden-rule/    暗规则
+qrcode/         二维码生成器
+```
+
+部分项目文件夹里有各自的 README，写了更详细的玩法说明。
+
+## 本地运行
+把仓库下载下来，直接用浏览器打开对应文件夹里的 `index.html` 即可。
