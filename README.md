@@ -12,7 +12,7 @@
 | 抓小猪 | 3D 三消小游戏：在 1 分钟内消掉桌上堆成小山的甜点，找到藏在最底下的小猪。 | [/piggy/](https://tititico.github.io/piggy/) |
 | 三消小游戏 | 经典 8×8 三消，可以换成自己的照片当方块。有无尽模式和限时 60 秒模式，支持手机滑动。 | [/match3/](https://tititico.github.io/match3/) |
 | 暗规则 | 推理小游戏：点卡片侦查，猜出藏起来的规则，再通过 8 题考试。每天一条新规则，也可以无限练习。 | [/hidden-rule/](https://tititico.github.io/hidden-rule/) |
-| 圣诞快乐 | 圣诞小网页：飘雪、圣诞照片轮播和圣诞节倒计时，13 首圣诞歌曲播放器（可建自己的播放列表），还有壁炉视频、柴火噼啪声和温馨模式。支持中文 / 日本語 / English。 | [/christmas/](https://tititico.github.io/christmas/) |
+| 圣诞快乐 | 圣诞小网页：飘雪、圣诞照片轮播和圣诞节倒计时，11 首圣诞歌曲播放器（可建自己的播放列表），还有壁炉视频、柴火噼啪声和温馨模式。支持中文 / 日本語 / English。 | [/christmas/](https://tititico.github.io/christmas/) |
 | 二维码生成器 | 输入链接或文字实时生成二维码，可调颜色、纠错等级，下载 PNG / SVG。 | [/qrcode/](https://tititico.github.io/qrcode/) |
 
 ## 说明

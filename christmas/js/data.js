@@ -79,19 +79,6 @@ window.SONGS = [
   "page": "https://commons.wikimedia.org/wiki/File:Joy_to_the_World_-_Concert_Band_-_United_States_Air_Force_Band.mp3"
  },
  {
-  "id": "god-rest-ye-merry-gentlemen",
-  "file": "assets/music/god-rest-ye-merry-gentlemen.mp3?v=2",
-  "name": {
-   "en": "God Rest Ye Merry Gentlemen",
-   "zh": "上帝赐你们安息，快乐的绅士们",
-   "ja": "世の人忘るな"
-  },
-  "performer": "Starlifter and Roots in Blue - United States Air Force Band of Mid-America",
-  "dur": 252,
-  "license": "Public domain",
-  "page": "https://commons.wikimedia.org/wiki/File:God_Rest_Ye_Merry_Gentlemen_(2020)_-_Starlifter_and_Roots_in_Blue_-_United_States_Air_Force_Band_of_Mid-America.mp3"
- },
- {
   "id": "hark-the-herald-angels-sing",
   "file": "assets/music/hark-the-herald-angels-sing.mp3?v=2",
   "name": {
@@ -103,19 +90,6 @@ window.SONGS = [
   "dur": 115,
   "license": "Public domain",
   "page": "https://commons.wikimedia.org/wiki/File:Hark_the_Herald_Angels_Sing_-_Singing_Sergeants_-_United_States_Air_Force_Band.mp3"
- },
- {
-  "id": "carol-of-the-bells",
-  "file": "assets/music/carol-of-the-bells.mp3?v=2",
-  "name": {
-   "en": "Carol of the Bells",
-   "zh": "钟声颂歌",
-   "ja": "キャロル・オブ・ザ・ベル"
-  },
-  "performer": "Concert Band - United States Air Force Band of the Rockies",
-  "dur": 165,
-  "license": "Public domain",
-  "page": "https://commons.wikimedia.org/wiki/File:Carol_of_the_Bells_-_Concert_Band_-_United_States_Air_Force_Band_of_the_Rockies.mp3"
  },
  {
   "id": "the-first-noel",
