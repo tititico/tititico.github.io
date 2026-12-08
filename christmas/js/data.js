@@ -2,7 +2,7 @@
 window.SONGS = [
  {
   "id": "jingle-bells",
-  "file": "assets/music/jingle-bells.mp3",
+  "file": "assets/music/jingle-bells.mp3?v=2",
   "name": {
    "en": "Jingle Bells",
    "zh": "铃儿响叮当",
@@ -15,7 +15,7 @@ window.SONGS = [
  },
  {
   "id": "silent-night",
-  "file": "assets/music/silent-night.mp3",
+  "file": "assets/music/silent-night.mp3?v=2",
   "name": {
    "en": "Silent Night",
    "zh": "平安夜",
@@ -28,7 +28,7 @@ window.SONGS = [
  },
  {
   "id": "we-wish-you-a-merry-christmas",
-  "file": "assets/music/we-wish-you-a-merry-christmas.mp3",
+  "file": "assets/music/we-wish-you-a-merry-christmas.mp3?v=2",
   "name": {
    "en": "We Wish You a Merry Christmas",
    "zh": "祝你圣诞快乐",
@@ -41,7 +41,7 @@ window.SONGS = [
  },
  {
   "id": "deck-the-halls",
-  "file": "assets/music/deck-the-halls.mp3",
+  "file": "assets/music/deck-the-halls.mp3?v=2",
   "name": {
    "en": "Deck the Halls",
    "zh": "装饰大厅",
@@ -54,7 +54,7 @@ window.SONGS = [
  },
  {
   "id": "o-tannenbaum",
-  "file": "assets/music/o-tannenbaum.mp3",
+  "file": "assets/music/o-tannenbaum.mp3?v=2",
   "name": {
    "en": "O Tannenbaum",
    "zh": "圣诞树 (O Tannenbaum)",
@@ -67,7 +67,7 @@ window.SONGS = [
  },
  {
   "id": "joy-to-the-world",
-  "file": "assets/music/joy-to-the-world.mp3",
+  "file": "assets/music/joy-to-the-world.mp3?v=2",
   "name": {
    "en": "Joy to the World",
    "zh": "普世欢腾",
@@ -80,7 +80,7 @@ window.SONGS = [
  },
  {
   "id": "god-rest-ye-merry-gentlemen",
-  "file": "assets/music/god-rest-ye-merry-gentlemen.mp3",
+  "file": "assets/music/god-rest-ye-merry-gentlemen.mp3?v=2",
   "name": {
    "en": "God Rest Ye Merry Gentlemen",
    "zh": "上帝赐你们安息，快乐的绅士们",
@@ -93,7 +93,7 @@ window.SONGS = [
  },
  {
   "id": "hark-the-herald-angels-sing",
-  "file": "assets/music/hark-the-herald-angels-sing.mp3",
+  "file": "assets/music/hark-the-herald-angels-sing.mp3?v=2",
   "name": {
    "en": "Hark the Herald Angels Sing",
    "zh": "听啊，天使高声唱",
@@ -106,7 +106,7 @@ window.SONGS = [
  },
  {
   "id": "carol-of-the-bells",
-  "file": "assets/music/carol-of-the-bells.mp3",
+  "file": "assets/music/carol-of-the-bells.mp3?v=2",
   "name": {
    "en": "Carol of the Bells",
    "zh": "钟声颂歌",
@@ -119,7 +119,7 @@ window.SONGS = [
  },
  {
   "id": "the-first-noel",
-  "file": "assets/music/the-first-noel.mp3",
+  "file": "assets/music/the-first-noel.mp3?v=2",
   "name": {
    "en": "The First Noel",
    "zh": "第一个圣诞",
@@ -132,7 +132,7 @@ window.SONGS = [
  },
  {
   "id": "away-in-a-manger",
-  "file": "assets/music/away-in-a-manger.mp3",
+  "file": "assets/music/away-in-a-manger.mp3?v=2",
   "name": {
    "en": "Away in a Manger",
    "zh": "马槽圣婴",
@@ -145,7 +145,7 @@ window.SONGS = [
  },
  {
   "id": "o-holy-night",
-  "file": "assets/music/o-holy-night.mp3",
+  "file": "assets/music/o-holy-night.mp3?v=2",
   "name": {
    "en": "O Holy Night",
    "zh": "圣善夜",
@@ -158,7 +158,7 @@ window.SONGS = [
  },
  {
   "id": "it-came-upon-a-midnight-clear",
-  "file": "assets/music/it-came-upon-a-midnight-clear.mp3",
+  "file": "assets/music/it-came-upon-a-midnight-clear.mp3?v=2",
   "name": {
    "en": "It Came Upon a Midnight Clear",
    "zh": "夜半歌声",
