@@ -13,12 +13,13 @@
 | 三消小游戏 | 经典 8×8 三消，可以换成自己的照片当方块。有无尽模式和限时 60 秒模式，支持手机滑动。 | [/match3/](https://tititico.github.io/match3/) |
 | 暗规则 | 推理小游戏：点卡片侦查，猜出藏起来的规则，再通过 8 题考试。每天一条新规则，也可以无限练习。 | [/hidden-rule/](https://tititico.github.io/hidden-rule/) |
 | 圣诞快乐 | 圣诞小网页：飘雪、圣诞照片轮播和圣诞节倒计时，11 首圣诞歌曲播放器（可建自己的播放列表），还有壁炉视频、柴火噼啪声和温馨模式。支持中文 / 日本語 / English。 | [/christmas/](https://tititico.github.io/christmas/) |
+| 静海 · 水族箱 | 3D 网页水族箱：9 种共 32 条热带鱼，点击投喂会游过来抢食，偶尔有鱼冒出一句关于海的小感悟。 | [/aquarium/](https://tititico.github.io/aquarium/) |
 | 二维码生成器 | 输入链接或文字实时生成二维码，可调颜色、纠错等级，下载 PNG / SVG。 | [/qrcode/](https://tititico.github.io/qrcode/) |
 
 ## 说明
 - 全部是纯静态网页（HTML / CSS / JavaScript），没有后端，也不需要构建，用 GitHub Pages 直接发布。
 - 所有计算都在浏览器里完成，不收集、不上传任何数据。成绩、设置之类的只保存在玩家自己的浏览器里。
-- 抓小猪用到的 3D 库（three.js）从 jsDelivr 加载，暗规则、圣诞快乐等页面的字体从 Google Fonts 加载，所以这些需要联网；字体加载不了时会换成系统字体，不影响使用。
+- 抓小猪和水族箱用到的 3D 库（three.js）分别从 jsDelivr 和 unpkg 加载，暗规则、圣诞快乐等页面的字体从 Google Fonts 加载，所以这些需要联网；字体加载不了时会换成系统字体，不影响使用。
 
 ## 目录结构
 ```
@@ -28,6 +29,7 @@ piggy/          抓小猪
 match3/         三消小游戏
 hidden-rule/    暗规则
 christmas/      圣诞快乐
+aquarium/       静海 · 水族箱
 qrcode/         二维码生成器
 ```
 
