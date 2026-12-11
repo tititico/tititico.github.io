@@ -281,3 +281,75 @@ summary { cursor: pointer; text-align: center; color: var(--gold-soft); }
   .slide { transition: opacity .6s; transform: none !important; }
   .bulb, .stocking, .disc.spin, .eq i { animation: none; }
 }
+
+/* ---------- Christmas friends ---------- */
+.buddies-card { margin-top: 24px; }
+.buddies-intro { margin: 0 0 14px; color: var(--muted); }
+.buddy-actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.upload { cursor: pointer; background: var(--berry); border-color: var(--berry); color: #fff; }
+.upload:hover { background: #d9444d; border-color: #d9444d; }
+.upload:focus-within { outline: 2px solid var(--gold); outline-offset: 2px; }
+.buddy-count { color: var(--gold-soft); font-size: .9rem; }
+
+#buddy-row {
+  position: fixed; left: 50%; bottom: 0; transform: translateX(-50%); z-index: 45;
+  display: flex; align-items: flex-end; justify-content: center;
+  width: max-content; max-width: 100vw; padding: 0 12px;
+  --h: min(150px, 18vh, calc((100vw - 24px) / var(--n) * 1.25));
+  pointer-events: none;
+}
+#buddy-row::before {
+  content: ""; position: absolute; left: -40px; right: -40px; bottom: -30px; height: 60px; z-index: -1;
+  background: radial-gradient(ellipse at center, rgba(255,255,255,.55), rgba(255,255,255,.15) 50%, transparent 70%);
+  filter: blur(4px);
+}
+body.has-buddies { padding-bottom: calc(min(150px, 18vh) + 10px); }
+.buddy {
+  position: relative; height: var(--h); aspect-ratio: 3 / 4; margin: 0 calc(var(--h) * -0.08);
+  pointer-events: auto; cursor: pointer;
+}
+.buddy-body { width: 100%; height: 100%; transform-origin: 50% 92%; will-change: transform; }
+.buddy img { width: 100%; height: 100%; display: block; user-select: none; -webkit-user-drag: none; }
+.buddy-x {
+  position: absolute; top: 18%; right: 4%; width: 24px; height: 24px; border-radius: 50%;
+  border: 0; background: rgba(0,0,0,.65); color: #fff; font-size: 16px; line-height: 24px; padding: 0;
+  opacity: 0; transition: opacity .2s;
+}
+.buddy:hover .buddy-x, .buddy-x:focus-visible { opacity: 1; }
+@media (hover: none) { .buddy-x { opacity: .7; } }
+.buddy.arrive { animation: arrive .8s cubic-bezier(.2, 1.6, .4, 1); }
+@keyframes arrive { from { transform: translateY(120%) scale(.6); } to { transform: none; } }
+
+/* editor dialog */
+#buddy-editor {
+  border: 1px solid var(--line); border-radius: 20px; padding: 0; color: var(--cream);
+  background: linear-gradient(180deg, #13242f, #0c1820); box-shadow: 0 30px 80px rgba(0,0,0,.6);
+  max-width: min(420px, 94vw); max-height: 96vh; overflow-y: auto;
+}
+#buddy-editor::backdrop { background: rgba(3, 8, 12, .7); backdrop-filter: blur(4px); }
+.editor { padding: 18px 20px; display: flex; flex-direction: column; gap: 10px; }
+.editor h3 { margin: 0; font-family: var(--serif); font-size: 1.5rem; color: var(--gold-soft); }
+.editor h3 small { font-family: var(--sans); font-size: .8rem; color: var(--muted); margin-left: 6px; }
+.editor .hint { margin: 0; }
+#buddy-canvas {
+  width: min(300px, 80vw, 52vh); aspect-ratio: 3 / 4; align-self: center; border-radius: 14px;
+  touch-action: none; cursor: grab; box-shadow: 0 0 0 1px var(--line);
+}
+#buddy-canvas:active { cursor: grabbing; }
+.slider { display: grid; grid-template-columns: 4.5em 1fr; align-items: center; gap: 10px; font-size: .9rem; color: var(--muted); }
+.check { display: flex; gap: 8px; align-items: center; font-size: .9rem; cursor: pointer; }
+.check input { accent-color: var(--berry); width: 17px; height: 17px; }
+.editor-buttons { display: flex; gap: 8px; justify-content: flex-end; flex-wrap: wrap; margin-top: 4px; }
+
+/* ---------- user music ---------- */
+.upload-music { cursor: pointer; }
+.upload-music:focus-within { outline: 2px solid var(--gold); outline-offset: 2px; }
+.music-status { color: var(--gold-soft); }
+.songs .dur { display: inline-flex; align-items: center; gap: 8px; }
+.song-x {
+  border: 1px solid transparent; background: transparent; color: var(--muted); border-radius: 999px;
+  min-width: 24px; height: 24px; padding: 0 6px; font-size: .85rem; line-height: 1; opacity: .5; transition: opacity .2s, background .2s;
+}
+.songs li:hover .song-x, .song-x:focus-visible { opacity: 1; }
+.song-x:hover { background: rgba(200,50,60,.25); color: #fff; }
+.song-x.armed { opacity: 1; background: var(--berry); color: #fff; }

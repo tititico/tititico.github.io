@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&family=Mountains+of+Christmas:wght@700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css?v=5">
+<link rel="stylesheet" href="css/style.css?v=11">
 </head>
 <body>
 <div id="cozy-bg" aria-hidden="true"></div>
@@ -88,6 +88,9 @@
           <label for="playlist-select" class="label" data-i18n="playlist">Playlist</label>
           <select id="playlist-select"></select>
           <button class="chip" id="new-list">＋ <span data-i18n="newList">New list</span></button>
+          <label class="chip upload-music"><span aria-hidden="true">♫</span> <span data-i18n="uploadMusic">Upload music</span>
+            <input type="file" id="music-file" accept="audio/*,.mp3,.m4a,.aac,.ogg,.oga,.opus,.wav,.flac,.webm" multiple hidden>
+          </label>
         </div>
         <form class="new-list-form" id="new-list-form" hidden>
           <input id="new-list-name" maxlength="40" required data-i18n-ph="listNamePh">
@@ -98,6 +101,7 @@
           <button class="chip" id="edit-list" data-i18n="editList">Choose songs</button>
           <button class="chip danger" id="delete-list" data-i18n="deleteList">Delete list</button>
         </div>
+        <p class="hint music-status" id="music-status" hidden></p>
         <p class="hint" id="edit-hint" hidden data-i18n="editHint">Tick the songs for this list, then press Done.</p>
         <ol class="songs" id="songs"></ol>
       </div>
@@ -127,7 +131,41 @@
       <p class="hint" data-i18n="cozyHint">Cozy mode puts the fire behind the whole page.</p>
     </section>
   </div>
+
+  <!-- Christmas friends: photo cut-outs with Santa hats -->
+  <section class="card buddies-card" id="buddies">
+    <h2><span class="ornament" aria-hidden="true">🎅</span> <span data-i18n="buddies">Christmas Friends</span></h2>
+    <p class="buddies-intro" data-i18n="buddiesIntro">Upload a photo, fit it into the little figure, and it gets a Santa hat and dances to the music.</p>
+    <div class="buddy-actions">
+      <label class="chip big upload">
+        <span aria-hidden="true">📷</span> <span data-i18n="upload">Upload photos</span>
+        <input type="file" id="buddy-file" accept="image/*" multiple hidden>
+      </label>
+      <button class="chip" id="buddy-show" aria-pressed="true"><span aria-hidden="true">💃</span> <span data-i18n="showBuddies">Show on screen</span></button>
+      <button class="chip danger" id="buddy-clear" data-i18n="clearBuddies">Remove all</button>
+      <span class="buddy-count" id="buddy-count"></span>
+    </div>
+    <p class="hint">🔒 <span data-i18n="privacyNote">Photos stay in this browser only and are never uploaded anywhere.</span></p>
+  </section>
 </main>
+
+<div id="buddy-row" aria-live="polite"></div>
+
+<dialog id="buddy-editor">
+  <form method="dialog" class="editor">
+    <h3><span data-i18n="editorTitle">Fit your photo</span> <small id="editor-queue"></small></h3>
+    <p class="hint" data-i18n="editorHint">Drag to move · scroll or pinch to zoom</p>
+    <canvas id="buddy-canvas" width="600" height="800"></canvas>
+    <label class="slider"><span data-i18n="zoom">Size</span><input type="range" id="ed-zoom" min="-1.5" max="2" step="0.01" value="0"></label>
+    <label class="slider"><span data-i18n="rotate">Rotate</span><input type="range" id="ed-rotate" min="-60" max="60" step="1" value="0"></label>
+    <label class="check"><input type="checkbox" id="ed-suit"> <span data-i18n="suit">Wear a Santa suit (photo in the head only)</span></label>
+    <div class="editor-buttons">
+      <button type="button" class="chip" id="ed-cancel" data-i18n="cancel">Cancel</button>
+      <button type="button" class="chip" id="ed-skip" data-i18n="skip">Skip</button>
+      <button type="button" class="chip on big" id="ed-ok"><span aria-hidden="true">🎅</span> <span data-i18n="wearHat">Put on the hat!</span></button>
+    </div>
+  </form>
+</dialog>
 
 <footer>
   <p class="wish" data-i18n="wish">Peace on earth, and warmth in every home.</p>
@@ -139,9 +177,10 @@
 </footer>
 
 <audio id="audio" preload="metadata"></audio>
-<script src="js/data.js?v=6"></script>
-<script src="js/i18n.js?v=5"></script>
-<script src="js/fire-audio.js?v=5"></script>
-<script src="js/app.js?v=5"></script>
+<script src="js/data.js?v=11"></script>
+<script src="js/i18n.js?v=11"></script>
+<script src="js/fire-audio.js?v=11"></script>
+<script src="js/app.js?v=11"></script>
+<script src="js/buddies.js?v=11"></script>
 </body>
 </html>

@@ -15,6 +15,7 @@
   let lang = store.get("lang", guessLang());
   const t = (k) => (I18N[lang][k] ?? I18N.en[k] ?? k);
   const songName = (s) => s.name[lang] || s.name.en;
+  const songSub = (s) => s.user ? t("myMusic") : lang === "en" ? s.performer : `${s.name.en} · ${s.performer}`;
 
   function applyLang() {
     document.documentElement.lang = t("htmlLang");
@@ -25,6 +26,7 @@
     updateFireButtons(); updateMode(); renderPlaylistSelect(); renderSongs(); updateNow(); updatePlayBtn(); updateCountdown(); updateCaption();
     $("#edit-list").textContent = editing ? t("done") : t("editList");
     resetDeleteBtn(); updateViewButtons();
+    dispatchEvent(new Event("xmas:lang"));
   }
   $$(".lang button").forEach((b) => b.addEventListener("click", () => { lang = b.dataset.lang; store.set("lang", lang); applyLang(); }));
 
@@ -127,18 +129,21 @@
   /* ================= playlists ================= */
   let playlists = store.get("playlists", []);
   let viewId = store.get("view", "all");
-  if (viewId !== "all" && !playlists.find((p) => p.id === viewId)) viewId = "all";
-  let editing = false;
-  const listSongs = (id) => id === "all" ? SONGS.map((s) => s.id) : (playlists.find((p) => p.id === id)?.songs || []).filter((x) => byId[x]);
+  if (viewId !== "all" && viewId !== "mine" && !playlists.find((p) => p.id === viewId)) viewId = "all";
+  let editing = false, userMusicLoaded = false;
+  const listSongs = (id) => id === "all" ? SONGS.map((s) => s.id) : id === "mine" ? SONGS.filter((s) => s.user).map((s) => s.id) : (playlists.find((p) => p.id === id)?.songs || []).filter((x) => byId[x]);
   const savePlaylists = () => store.set("playlists", playlists);
 
   function renderPlaylistSelect() {
     const sel = $("#playlist-select"); sel.innerHTML = "";
     const add = (id, name, n) => { const o = document.createElement("option"); o.value = id; o.textContent = `${name} (${n} ${t("songs")})`; sel.appendChild(o); };
     add("all", t("allSongs"), SONGS.length);
+    const mine = listSongs("mine").length;
+    if (mine) add("mine", "♫ " + t("myMusic"), mine);
+    else if (viewId === "mine" && userMusicLoaded) viewId = "all";
     playlists.forEach((p) => add(p.id, p.name, listSongs(p.id).length));
     sel.value = viewId;
-    $("#list-actions").hidden = viewId === "all";
+    $("#list-actions").hidden = viewId === "all" || viewId === "mine";
   }
   $("#playlist-select").addEventListener("change", (e) => { viewId = e.target.value; store.set("view", viewId); setEditing(false); renderPlaylistSelect(); renderSongs(); });
 
@@ -185,7 +190,20 @@
         : isCur ? `<span class="idx"><span class="eq"><i></i><i></i><i></i></span></span>` : `<span class="idx">${i + 1}</span>`;
       li.innerHTML = `${lead}<span class="name"><b></b><small></small></span><span class="dur">${fmt(s.dur)}</span>`;
       $("b", li).textContent = songName(s);
-      $("small", li).textContent = lang === "en" ? s.performer : `${s.name.en} · ${s.performer}`;
+      $("small", li).textContent = songSub(s);
+      if (s.user && !editing) {
+        const x = document.createElement("button"); x.type = "button"; x.className = "song-x"; x.textContent = "×";
+        x.title = t("removeSong"); x.setAttribute("aria-label", `${t("removeSong")}: ${songName(s)}`);
+        x.addEventListener("click", (e) => {
+          e.stopPropagation();
+          if (!x.classList.contains("armed")) {
+            x.classList.add("armed"); x.textContent = t("confirmRemove");
+            setTimeout(() => { if (x.isConnected) { x.classList.remove("armed"); x.textContent = "×"; } }, 3000); return;
+          }
+          removeUserSong(id);
+        });
+        $(".dur", li).appendChild(x);
+      }
       if (editing) {
         const cb = $("input", li);
         const toggle = () => {
@@ -242,9 +260,9 @@
   function updateNow() {
     const s = byId[currentId];
     $("#now-title").textContent = s ? songName(s) : t("pickSong");
-    $("#now-sub").textContent = s ? (lang === "en" ? s.performer : `${s.name.en} · ${s.performer}`) : "";
+    $("#now-sub").textContent = s ? songSub(s) : "";
     if (s && "mediaSession" in navigator) {
-      navigator.mediaSession.metadata = new MediaMetadata({ title: songName(s), artist: s.performer, album: t("music") });
+      navigator.mediaSession.metadata = new MediaMetadata({ title: songName(s), artist: s.user ? "" : s.performer, album: t("music") });
     }
   }
   function updatePlayBtn() {
@@ -329,6 +347,79 @@
   const fv = store.get("fireVol", 0.5); $("#fire-volume").value = fv; FireAudio.setVolume(fv);
   $("#fire-volume").addEventListener("input", (e) => { FireAudio.setVolume(+e.target.value); store.set("fireVol", +e.target.value); });
 
+  /* ================= user music (kept in this browser, IndexedDB) ================= */
+  const MusicDB = (() => {
+    let dbp;
+    const open = () => dbp || (dbp = new Promise((res, rej) => {
+      const r = indexedDB.open("xmas-music", 1);
+      r.onupgradeneeded = () => r.result.createObjectStore("songs", { keyPath: "id" });
+      r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error);
+    }));
+    const tx = async (mode, fn) => {
+      const db = await open();
+      return new Promise((res, rej) => {
+        const x = db.transaction("songs", mode); const out = fn(x.objectStore("songs"));
+        x.oncomplete = () => res(out && out.result); x.onerror = () => rej(x.error); x.onabort = () => rej(x.error);
+      });
+    };
+    return { all: () => tx("readonly", (st) => st.getAll()), put: (r) => tx("readwrite", (st) => st.put(r)), del: (id) => tx("readwrite", (st) => st.delete(id)) };
+  })();
+  const AUDIO_EXT = /\.(mp3|m4a|aac|ogg|oga|opus|wav|flac|webm|weba)$/i;
+  let statusTimer;
+  function musicStatus(msg) {
+    const el = $("#music-status"); el.textContent = msg; el.hidden = false;
+    clearTimeout(statusTimer); statusTimer = setTimeout(() => { el.hidden = true; }, 5000);
+  }
+  function addUserSong(rec) {
+    const s = { id: rec.id, file: URL.createObjectURL(rec.blob), name: { en: rec.name }, performer: "", dur: rec.dur, user: true };
+    SONGS.push(s); byId[s.id] = s; return s;
+  }
+  function probeDuration(blob) {
+    return new Promise((res) => {
+      const a = new Audio(), url = URL.createObjectURL(blob);
+      const done = (d) => { clearTimeout(tm); URL.revokeObjectURL(url); a.removeAttribute("src"); res(d); };
+      const tm = setTimeout(() => done(null), 10000);
+      a.preload = "metadata";
+      a.onloadedmetadata = () => done(isFinite(a.duration) ? a.duration : 0);
+      a.onerror = () => done(null);
+      a.src = url;
+    });
+  }
+  $("#music-file").addEventListener("change", async (e) => {
+    const files = [...e.target.files].filter((f) => f.type.startsWith("audio/") || AUDIO_EXT.test(f.name));
+    e.target.value = "";
+    let added = 0; const notes = [];
+    for (const f of files) {
+      const dur = await probeDuration(f);
+      if (dur == null) { notes.push(t("musicBad")(f.name)); continue; }
+      const rec = { id: "u" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), name: f.name.replace(/\.[^.]+$/, ""), blob: f, dur, created: Date.now() };
+      try { await MusicDB.put(rec); } catch (err) { console.warn(err); notes.push(t("storageFull")); break; }
+      addUserSong(rec); added++;
+    }
+    if (added) notes.unshift(t("musicAdded")(added));
+    if (notes.length) musicStatus(notes.join(" "));
+    if (added) {
+      viewId = "mine"; store.set("view", viewId); setEditing(false); renderPlaylistSelect(); renderSongs();
+      if (playingListId === "mine" || playingListId === "all") rebuildOrder();
+    }
+  });
+  function removeUserSong(id) {
+    const s = byId[id]; if (!s) return;
+    if (currentId === id) {
+      audio.pause(); audio.removeAttribute("src"); audio.load(); currentId = null;
+      $("#t-cur").textContent = "0:00"; $("#t-dur").textContent = "0:00"; $("#seek").value = 0; updateNow(); updatePlayBtn();
+    }
+    SONGS.splice(SONGS.indexOf(s), 1); delete byId[id]; URL.revokeObjectURL(s.file);
+    playlists.forEach((p) => { p.songs = p.songs.filter((x) => x !== id); }); savePlaylists();
+    MusicDB.del(id).catch(() => {});
+    order = order.filter((x) => x !== id); pos = Math.max(0, Math.min(pos, order.length - 1));
+    renderPlaylistSelect(); renderSongs();
+  }
+  MusicDB.all().then((recs) => {
+    (recs || []).sort((a, b) => a.created - b.created).forEach(addUserSong);
+    userMusicLoaded = true; renderPlaylistSelect(); renderSongs();
+  }).catch((err) => { userMusicLoaded = true; renderPlaylistSelect(); renderSongs(); console.warn("Saved music unavailable", err); });
+
   /* ================= fullscreen & greeting toggle ================= */
   const ICONS = {
     enter: '<svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>',
@@ -375,6 +466,7 @@
     const fs = fsElement();
     $$(".idle").forEach((el) => el.classList.remove("idle"));
     (fs || document.body).appendChild(canvas);
+    const row = $("#buddy-row"); if (row) (fs || document.body).appendChild(row);
     updateViewButtons(); wake();
   }
   document.addEventListener("fullscreenchange", onFsChange);
@@ -387,9 +479,11 @@
     a.href = item.page; a.target = "_blank"; a.rel = "noopener"; a.textContent = label;
     li.append(a, ` — ${item.artist || item.performer || ""} · ${item.license}`); credits.appendChild(li);
   };
-  SONGS.forEach((s) => addCredit(`♪ ${s.name.en}`, s));
+  SONGS.filter((s) => !s.user).forEach((s) => addCredit(`♪ ${s.name.en}`, s));
   IMAGES.forEach((i) => addCredit(`▣ ${i.title}`, i));
   if (window.VIDEO_CREDIT) addCredit(`▶ ${VIDEO_CREDIT.title}`, VIDEO_CREDIT);
+
+  window.XmasApp = { t: (k) => t(k), audio: $("#audio") };
 
   /* ================= boot ================= */
   setSnow(snowing);
