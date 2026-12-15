@@ -1,0 +1,32 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>生成内置歌曲节拍</title>
+<p>选择 assets/music 下的全部 MP3，生成后保存到 js/beats.js。</p>
+<input type="file" multiple accept=".mp3">
+<output></output>
+<script src="../js/data.js"></script>
+<script src="../js/rhythm.js"></script>
+<script>
+const statusText = document.querySelector("output");
+document.querySelector("input").onchange = async function () {
+  const files = new Map(Array.from(this.files, f => [f.name, f]));
+  const beats = {};
+  this.disabled = true;
+  try {
+    for (const song of SONGS) {
+      const name = song.file.split("?")[0].split("/").pop();
+      if (!files.has(name)) throw Error("缺少 " + name);
+      statusText.textContent = name;
+      beats[song.id] = await analyzeRhythm(files.get(name));
+    }
+    const link = document.createElement("a");
+    const data = "window.BEATS = " + JSON.stringify(beats).replaceAll(']],"', ']],\n"') + ";\n";
+    link.href = URL.createObjectURL(new Blob([data], {type: "text/javascript"}));
+    link.download = "beats.js";
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(link.href), 10000);
+    statusText.textContent = "已生成";
+  } catch (err) { statusText.textContent = err.message; }
+  finally { this.disabled = false; }
+};
+</script>

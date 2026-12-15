@@ -243,6 +243,12 @@
   function playId(id) {
     const s = byId[id]; if (!s) return;
     currentId = id; audio.src = s.file; audio.play().catch(() => {});
+    // Cache on the song itself so late results cannot affect another track.
+    if (s.user && !s.analysis) {
+      s.analysis = window.analyzeRhythm(s.blob)
+        .then(cues => { s.cues = cues; })
+        .catch(err => console.warn("Music rhythm unavailable", err));
+    }
     updateNow(); renderSongs();
   }
   function step(dir) {
@@ -371,7 +377,7 @@
     clearTimeout(statusTimer); statusTimer = setTimeout(() => { el.hidden = true; }, 5000);
   }
   function addUserSong(rec) {
-    const s = { id: rec.id, file: URL.createObjectURL(rec.blob), name: { en: rec.name }, performer: "", dur: rec.dur, user: true };
+    const s = { id: rec.id, file: URL.createObjectURL(rec.blob), blob: rec.blob, name: { en: rec.name }, performer: "", dur: rec.dur, user: true };
     SONGS.push(s); byId[s.id] = s; return s;
   }
   function probeDuration(blob) {
@@ -483,7 +489,10 @@
   IMAGES.forEach((i) => addCredit(`▣ ${i.title}`, i));
   if (window.VIDEO_CREDIT) addCredit(`▶ ${VIDEO_CREDIT.title}`, VIDEO_CREDIT);
 
-  window.XmasApp = { t: (k) => t(k), audio: $("#audio") };
+  window.XmasApp = {
+    t: (k) => t(k), audio,
+    get cues() { return byId[currentId]?.cues ?? window.BEATS?.[currentId]; }
+  };
 
   /* ================= boot ================= */
   setSnow(snowing);

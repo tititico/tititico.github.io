@@ -257,23 +257,6 @@
   }).catch(() => renderRow());
 
   /* ================= dancing to the music ================= */
-  // Over http(s) we listen to the music to find its beat. Opened as a local file the browser
-  // would silence analysed audio, so there we dance to a steady beat instead.
-  let analyser = null, freq = null;
-  function setupAnalyser() {
-    if (analyser || location.protocol === "file:") return;
-    try {
-      const ac = new (window.AudioContext || window.webkitAudioContext)();
-      const src = ac.createMediaElementSource(audio);
-      analyser = ac.createAnalyser(); analyser.fftSize = 512; analyser.smoothingTimeConstant = 0.6;
-      src.connect(analyser); analyser.connect(ac.destination);
-      freq = new Uint8Array(analyser.frequencyBinCount);
-      audio.addEventListener("play", () => ac.resume());
-      ac.resume();
-    } catch (err) { console.warn("Beat analysis unavailable", err); analyser = null; }
-  }
-  audio.addEventListener("play", setupAnalyser);
-
   // Each buddy is a little spring-mass toy:
   //  - "q" is a jelly spring for squash (−) / stretch (+), under-damped so it wobbles;
   //  - "y" is the jump height, with gravity;
@@ -309,25 +292,54 @@
     st.rv += (ROT_K * (target - st.rot) - ROT_C * st.rv) * dt; st.rot += st.rv * dt;
   }
 
-  let phase = 0, amp = 0, energyAvg = 0, lastBeat = 0, last = performance.now();
-  function onBeat(strength) {
-    [...row.children].forEach((el, i) => jump(el, strength * (0.9 + Math.random() * 0.2), i * 0.045 + Math.random() * 0.02));
+  let phase = 0, amp = 0, last = performance.now();
+  let cues, cursor = 0, previousTime = -1;
+  function resetDance() {
+    cursor = 0;
+    previousTime = -1;
+    for (const el of row.children) {
+      const st = stateOf(el);
+      st.crouchAt = st.launchAt = 0;
+    }
   }
+  for (const event of ["pause", "seeking", "loadstart", "waiting"]) {
+    audio.addEventListener(event, resetDance);
+  }
+
   function tick(nowMs) {
     const dt = Math.min(0.1, (nowMs - last) / 1000); last = nowMs;
     const now = nowMs / 1000;
-    const playing = !audio.paused && !audio.ended;
-    if (playing && analyser) {
-      analyser.getByteFrequencyData(freq);
-      let sum = 0; for (let i = 1; i < 12; i++) sum += freq[i]; const energy = sum / (11 * 255);
-      energyAvg += (energy - energyAvg) * 0.05;
-      if (energy > energyAvg * 1.18 && energy > 0.25 && nowMs - lastBeat > 380) {
-        lastBeat = nowMs; onBeat(Math.max(0.6, Math.min(1.3, (energy / Math.max(energyAvg, 0.01) - 1) * 3)));
+    const playing = !audio.paused && !audio.ended && !audio.seeking && audio.readyState >= 2;
+    const track = window.XmasApp.cues;
+    let targetAmp = playing ? 4 : 1.2;
+    let swayHz = playing ? 0.55 : 0.3;
+    if (playing && track?.length) {
+      // Begin the crouch early so take-off coincides with the recorded attack.
+      const time = audio.currentTime * 1000;
+      if (track !== cues || time < previousTime) {
+        resetDance();
+        cues = track;
       }
-    } else if (playing && nowMs - lastBeat > 650) { lastBeat = nowMs; onBeat(0.8); }
-    const targetAmp = reduceMotion ? 2 : playing ? 6 + 7 * Math.min(1, analyser ? energyAvg * 1.6 : 0.6) : 1.2;
+      while (cursor < cues.length && cues[cursor][0] < time - 35) cursor++;
+      const next = cues[cursor];
+      if (next && next[0] <= time + CROUCH * 1000 && time !== previousTime) {
+        const strength = next[1] / 100;
+        if (!row.hidden) {
+          [...row.children].forEach((el, i) => jump(el, strength, (i % 4) * 0.018));
+        }
+        cursor++;
+      }
+      previousTime = time;
+      const beat = cues[cursor - 1];
+      if (beat && time - beat[0] < 1200) {
+        const interval = (cues[cursor]?.[0] ?? beat[0] + 900) - beat[0];
+        swayHz = 500 / Math.min(1200, interval);
+        targetAmp = 4 + beat[1] * 0.06;
+      }
+    }
+    if (reduceMotion) targetAmp = 2;
     amp += (targetAmp - amp) * Math.min(1, dt * 3);
-    phase += dt * Math.PI * 2 * (playing ? 0.85 : 0.3);
+    phase += dt * Math.PI * 2 * swayHz;
     if (!row.hidden) {
       const els = row.children;
       for (let i = 0; i < els.length; i++) {
