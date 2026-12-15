@@ -8,6 +8,7 @@
 
 | 项目 | 简介 | 地址 |
 |---|---|---|
+| Annie MU · 个人作品集 | AI 产品、业务系统和自建基础设施，支持中英日三语。 | [/portfolio/](https://tititico.github.io/portfolio/) |
 | 生命灵数 | 输入出生日期，算出生命灵数、九宫格连线和今年的流年运势。主题色会跟着算出来的灵数变。支持中文 / 日本語 / English。 | [/number/](https://tititico.github.io/number/) |
 | 抓小猪 | 3D 三消小游戏：在 1 分钟内消掉桌上堆成小山的甜点，找到藏在最底下的小猪。 | [/piggy/](https://tititico.github.io/piggy/) |
 | 三消小游戏 | 经典 8×8 三消，可以换成自己的照片当方块。有无尽模式和限时 60 秒模式，支持手机滑动。 | [/match3/](https://tititico.github.io/match3/) |
