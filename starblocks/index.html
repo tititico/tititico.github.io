@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#09304a">
+  <title>星块 · 方块消除</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect x='1' y='1' width='14' height='14' rx='3' fill='%2340a0ff' stroke='%23081426'/%3E%3Cpath d='M8 3.5l1.3 3 3.2.2-2.5 2 .8 3.1L8 10.1l-2.8 1.7.8-3.1-2.5-2 3.2-.2z' fill='%23fff3a0'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="style.css">
+  <script defer src="engine.js"></script>
+  <script defer src="art.js"></script>
+  <script defer src="sound.js"></script>
+  <script defer src="game.js"></script>
+</head>
+<body>
+  <div class="sky" aria-hidden="true"></div>
+  <main aria-label="星块 方块消除">
+    <header>
+      <h1><i data-art="star"></i><span>星块</span></h1>
+      <nav aria-label="选择游戏模式">
+        <button id="marathon" aria-pressed="true"><i data-art="infinity"></i>马拉松</button>
+        <button id="speed" aria-pressed="false"><i data-art="bolt"></i>竞速</button>
+      </nav>
+      <div class="tools">
+        <button id="audio" class="tool" aria-label="音效" aria-pressed="true" title="关闭音效 (M)"><i data-art="volume"></i></button>
+        <button id="restart" class="tool" aria-label="重新开始" title="重新开始 (R)"><i data-art="retry"></i></button>
+        <button id="pause" class="tool" aria-label="暂停" title="暂停 (P)"><i data-art="pause"></i></button>
+      </div>
+    </header>
+    <section class="play" aria-label="游戏区">
+      <div class="cabinet">
+        <div id="field">
+          <canvas id="board" width="1440" height="960" tabindex="0" role="application"
+            aria-label="12 列 8 行的棋盘。点击方块，或用方向键移动、空格键消除。"></canvas>
+        </div>
+        <div id="notice" role="status" hidden></div>
+      </div>
+      <aside aria-label="本局数据">
+        <section class="panel scoring">
+          <div class="scoreTitle"><span></span>得分<span></span></div>
+          <strong class="digits" id="score">0</strong>
+          <button class="stat record" id="records" title="查看本机纪录" aria-label="查看本机纪录"><i data-art="cup"></i><span>最高分</span><b class="digits" id="record">0</b></button>
+        </section>
+        <section class="panel stats" id="regular">
+          <div class="stat"><i data-art="flag"></i><span>关卡</span><b class="digits" id="level">01</b></div>
+          <div class="stat"><i data-art="blocks"></i><span>剩余</span><b class="digits" id="count">96</b></div>
+          <div class="health">
+            <div class="stat"><i data-art="heart"></i><span>生命</span><b class="digits" id="health">30</b></div>
+            <div class="meter"><div id="lives"></div></div>
+          </div>
+        </section>
+        <button id="wild" aria-pressed="false" title="放置万能块 (1)">
+          <i data-art="wild"></i><span>万能块</span><b class="digits" id="stock">×2</b>
+        </button>
+        <section class="panel stats" id="timed" hidden>
+          <div class="stat"><i data-art="clock"></i><span>时间</span><b class="digits" id="timer">1:30</b></div>
+          <div class="meter"><div id="seconds"></div></div>
+          <div class="stat"><i data-art="flag"></i><span>还差</span><b class="digits" id="goal">1000</b></div>
+          <div class="meter"><div id="target"></div></div>
+        </section>
+        <section class="panel charge" id="boosters" aria-label="道具蓄能" hidden></section>
+      </aside>
+    </section>
+    <footer>
+      <div class="hint"><i data-art="hand"></i><span id="tip">点击相连的同色方块消除</span></div>
+      <div class="keys"><kbd>↑</kbd><kbd>←</kbd><kbd>↓</kbd><kbd>→</kbd> 移动 <kbd>空格</kbd> 消除 <kbd>1</kbd><span id="powerKey">万能块</span></div>
+      <button id="help" title="玩法说明 (H)"><i data-art="help"></i>玩法说明</button>
+    </footer>
+    <div id="live" class="sr" aria-live="polite"></div>
+  </main>
+  <dialog id="popup" aria-labelledby="heading">
+    <div class="modal">
+      <button id="close" class="tool" aria-label="关闭"><i data-art="close"></i></button>
+      <div id="symbol"></div>
+      <h2 id="heading"></h2>
+      <div id="description"></div>
+      <div id="actions"></div>
+    </div>
+  </dialog>
+  <noscript>请启用 JavaScript 来玩星块。</noscript>
+</body>
+</html>

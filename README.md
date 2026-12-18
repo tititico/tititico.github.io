@@ -15,6 +15,7 @@
 | 暗规则 | 推理小游戏：点卡片侦查，猜出藏起来的规则，再通过 8 题考试。每天一条新规则，也可以无限练习。 | [/hidden-rule/](https://tititico.github.io/hidden-rule/) |
 | 圣诞快乐 | 圣诞小网页：飘雪、圣诞照片轮播和圣诞节倒计时，11 首圣诞歌曲播放器（可建自己的播放列表，也能上传自己的音乐），壁炉视频、柴火噼啪声和温馨模式，还能上传照片做成戴圣诞帽、跟着音乐跳舞的「圣诞小伙伴」（照片和音乐只存在自己的浏览器里）。支持中文 / 日本語 / English。 | [/christmas/](https://tititico.github.io/christmas/) |
 | 静海 · 水族箱 | 3D 网页水族箱：9 种共 32 条热带鱼，点击投喂会游过来抢食，偶尔有鱼冒出一句关于海的小感悟。 | [/aquarium/](https://tititico.github.io/aquarium/) |
+| 星块 | 像素风方块消除：点击相连的同色方块消除，闪电清一整行、炸弹炸一圈、倍率块让得分翻倍。有马拉松和 90 秒竞速两种模式，画面和音乐都用代码实时生成。 | [/starblocks/](https://tititico.github.io/starblocks/) |
 | 二维码生成器 | 输入链接或文字实时生成二维码，可调颜色、纠错等级，下载 PNG / SVG。 | [/qrcode/](https://tititico.github.io/qrcode/) |
 
 ## 说明
@@ -31,6 +32,7 @@ match3/         三消小游戏
 hidden-rule/    暗规则
 christmas/      圣诞快乐
 aquarium/       静海 · 水族箱
+starblocks/     星块
 qrcode/         二维码生成器
 ```
 
