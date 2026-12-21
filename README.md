@@ -4,6 +4,10 @@
 
 主页：https://tititico.github.io/
 
+首页支持[中文](https://tititico.github.io/?lang=zh)、[日本語](https://tititico.github.io/?lang=ja)和 [English](https://tititico.github.io/?lang=en)。首次打开时会根据浏览器语言选择，之后会记住手动选择的语言。带 `?lang=zh`、`?lang=ja` 或 `?lang=en` 的链接优先使用指定语言。
+
+从首页进入作品集、生命灵数和圣诞快乐时，会沿用首页语言。其他项目目前仅提供中文界面。
+
 ## 项目
 
 | 项目 | 简介 | 地址 |

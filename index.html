@@ -11,8 +11,8 @@
     --card: #ffffff;
     --border: #ece3d8;
     --text: #2e2620;
-    --muted: #8a7d70;
-    --accent: #d4637a;
+    --muted: #76685c;
+    --accent: #b4405d;
     --shadow: 0 1px 2px rgba(60, 40, 20, 0.05), 0 8px 24px rgba(60, 40, 20, 0.06);
   }
   @media (prefers-color-scheme: dark) {
@@ -22,7 +22,7 @@
       --border: #332d3a;
       --text: #eee8f2;
       --muted: #a39aab;
-      --accent: #f08aa0;
+      --accent: #ff9bb0;
       --shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 8px 24px rgba(0, 0, 0, 0.25);
     }
   }
@@ -34,12 +34,34 @@
     font-family: -apple-system, "PingFang SC", "Microsoft YaHei", "Noto Sans SC", sans-serif;
     line-height: 1.6;
   }
-  main { max-width: 720px; margin: 0 auto; padding: 72px 16px 48px; }
-  header { margin-bottom: 40px; }
-  h1 { font-size: 32px; font-weight: 700; letter-spacing: 0.02em; }
-  header p { color: var(--muted); margin-top: 6px; }
+  html:lang(ja) body { font-family: -apple-system, "Hiragino Sans", "Yu Gothic UI", Meiryo, sans-serif; }
+  html:lang(en) body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+  main { max-width: 800px; margin: 0 auto; padding: 64px 20px 48px; }
+  header { margin-bottom: 32px; }
+  .heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+  h1 { font-size: clamp(25px, 4.4vw, 32px); line-height: 1.35; font-weight: 700; letter-spacing: 0.01em; }
+  header p { color: var(--muted); margin-top: 8px; text-wrap: pretty; }
+  .languages {
+    display: inline-flex; padding: 4px; gap: 2px;
+    border: 1px solid var(--border); border-radius: 999px; background: var(--card);
+  }
+  .languages[hidden] { display: none; }
+  .languages button {
+    font: inherit; font-size: 14px; font-weight: 600; color: var(--muted);
+    border: 0; background: transparent; border-radius: 999px; cursor: pointer;
+    min-height: 36px; padding: 5px 14px;
+  }
+  .languages button:hover { color: var(--accent); }
+  .languages button[aria-pressed="true"] { background: var(--accent); color: var(--card); }
+  .languages button:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
+  @media (max-width: 650px) {
+    main { padding: 24px 16px 36px; }
+    .heading { flex-direction: column-reverse; align-items: flex-start; gap: 20px; }
+    .languages { align-self: flex-end; }
+    header { margin-bottom: 22px; }
+  }
 
-  .list { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px; }
+  .list { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: 16px; }
   .card {
     display: flex; gap: 16px; align-items: flex-start;
     padding: 20px; border-radius: 16px;
@@ -62,9 +84,15 @@
   .icon.starblocks { background: linear-gradient(160deg, #123a5c, #04101f); }
   .icon.qrcode { background: #eaf1fe; }
   .icon.qrcode svg { width: 28px; height: 28px; }
-  .card h2 { font-size: 18px; font-weight: 600; }
-  .card p { font-size: 14px; color: var(--muted); margin-top: 2px; }
-  .card .go { font-size: 13px; color: var(--accent); margin-top: 8px; display: inline-block; }
+  .card > div:last-child { align-self: stretch; display: flex; flex-direction: column; min-width: 0; }
+  .card h2 { font-size: 18px; font-weight: 600; line-height: 1.45; }
+  .card p { font-size: 14px; color: var(--muted); margin: 5px 0 12px; text-wrap: pretty; }
+  .card .go { margin-top: auto; font-size: 13px; font-weight: 600; color: var(--accent); }
+  .card .go small { font-size: 12px; font-weight: 400; margin-left: 10px; color: var(--muted); }
+  @media (max-width: 375px) {
+    .card { padding: 16px; gap: 12px; }
+    .icon { width: 44px; height: 44px; font-size: 24px; }
+  }
 
   footer { margin-top: 56px; font-size: 13px; color: var(--muted); }
   footer a { color: var(--muted); }
@@ -73,73 +101,80 @@
 <body>
 <main>
   <header>
-    <h1>tititico 的小项目</h1>
-    <p>一些随手做的网页小玩意儿，点开就能玩</p>
+    <div class="heading">
+      <h1 data-copy="title">tititico 的小项目</h1>
+      <div class="languages" role="group" aria-label="选择语言" hidden>
+        <button type="button" lang="zh-CN" data-lang="zh">中文</button>
+        <button type="button" lang="ja" data-lang="ja">日本語</button>
+        <button type="button" lang="en" data-lang="en">English</button>
+      </div>
+    </div>
+    <p data-copy="intro">一些随手做的网页小玩意儿，点开就能玩</p>
   </header>
 
   <div class="list">
-    <a class="card" href="./portfolio/">
+    <a class="card" href="./portfolio/" data-multilingual>
       <div class="icon" style="background:#d1ff73;color:#111f1a" aria-hidden="true">✳</div>
       <div>
-        <h2>Annie MU · 个人作品集</h2>
-        <p>从 AI 电话系统到业务自动化和自建服务器。支持中文 / 日本語 / English。</p>
-        <span class="go">查看作品集 →</span>
+        <h2 data-copy="portfolio">Annie MU · 个人作品集</h2>
+        <p data-copy="portfolioDesc">从 AI 电话系统到业务自动化和自建服务器。支持中、日、英三语。</p>
+        <span class="go" data-copy="view">查看作品集 →</span>
       </div>
     </a>
-    <a class="card" href="./number/">
-      <div class="icon number">7</div>
+    <a class="card" href="./number/" data-multilingual>
+      <div class="icon number" aria-hidden="true">7</div>
       <div>
-        <h2>生命灵数</h2>
-        <p>输入出生日期，算出你的生命灵数、九宫格连线和今年的流年运势。支持中文 / 日本語 / English。</p>
-        <span class="go">打开 →</span>
+        <h2 data-copy="number">生命灵数</h2>
+        <p data-copy="numberDesc">输入出生日期，算出你的生命灵数、九宫格连线和今年的流年运势。支持中、日、英三语。</p>
+        <span class="go" data-copy="open">打开 →</span>
       </div>
     </a>
     <a class="card" href="./piggy/">
-      <div class="icon piggy">🐷</div>
+      <div class="icon piggy" aria-hidden="true">🐷</div>
       <div>
-        <h2>抓小猪</h2>
-        <p>3D 三消小游戏：消掉桌上堆成小山的甜点，找到藏在最底下的小猪。</p>
-        <span class="go">开始玩 →</span>
+        <h2 data-copy="piggy">抓小猪</h2>
+        <p data-copy="piggyDesc">在这款 3D 三消小游戏里，消掉堆成小山的甜点，找到藏在最底下的小猪。</p>
+        <span class="go" data-copy="play">开始玩 →</span>
       </div>
     </a>
     <a class="card" href="./match3/">
-      <div class="icon match3">🍇</div>
+      <div class="icon match3" aria-hidden="true">🍇</div>
       <div>
-        <h2>三消小游戏</h2>
-        <p>经典 8×8 三消，可以换成自己的照片当方块。有无尽模式和限时 60 秒模式，支持手机滑动。</p>
-        <span class="go">开始玩 →</span>
+        <h2 data-copy="match3">三消小游戏</h2>
+        <p data-copy="match3Desc">经典 8×8 三消，可以换成自己的照片当方块。有无尽模式和限时 60 秒模式，支持手机滑动。</p>
+        <span class="go" data-copy="play">开始玩 →</span>
       </div>
     </a>
     <a class="card" href="./hidden-rule/">
-      <div class="icon hidden-rule">暗</div>
+      <div class="icon hidden-rule" data-copy="ruleIcon" aria-hidden="true">暗</div>
       <div>
-        <h2>暗规则</h2>
-        <p>推理小游戏：点卡片侦查，猜出藏起来的规则，再通过 8 题考试。每天一条新规则，也可以无限练习。</p>
-        <span class="go">开始玩 →</span>
+        <h2 data-copy="rule">暗规则</h2>
+        <p data-copy="ruleDesc">点卡片侦查，猜出藏起来的规则，再通过 8 题考试。每天一条新规则，也可以无限练习。</p>
+        <span class="go" data-copy="play">开始玩 →</span>
       </div>
     </a>
-    <a class="card" href="./christmas/">
-      <div class="icon christmas">🎄</div>
+    <a class="card" href="./christmas/" data-multilingual>
+      <div class="icon christmas" aria-hidden="true">🎄</div>
       <div>
-        <h2>圣诞快乐</h2>
-        <p>圣诞小网页：飘雪、照片轮播和圣诞倒计时，11 首圣诞歌（也能放自己的音乐），点燃壁炉听柴火声。还能上传照片做成戴圣诞帽的小人，跟着音乐跳舞。支持中文 / 日本語 / English。</p>
-        <span class="go">打开 →</span>
+        <h2 data-copy="christmas">圣诞快乐</h2>
+        <p data-copy="christmasDesc">看飘雪、照片轮播和圣诞倒计时，听壁炉的柴火声。把照片变成戴圣诞帽的小人，跟着 11 首圣诞歌或自己的音乐跳舞。支持中、日、英三语。</p>
+        <span class="go" data-copy="open">打开 →</span>
       </div>
     </a>
     <a class="card" href="./aquarium/">
-      <div class="icon aquarium">🐠</div>
+      <div class="icon aquarium" aria-hidden="true">🐠</div>
       <div>
-        <h2>静海 · 水族箱</h2>
-        <p>3D 网页水族箱：9 种热带鱼在珊瑚间游动，点一下就能投喂。偶尔会有鱼冒出一句关于海的小感悟，适合挂着发呆。</p>
-        <span class="go">打开 →</span>
+        <h2 data-copy="aquarium">静海 · 水族箱</h2>
+        <p data-copy="aquariumDesc">在 3D 水族箱里看 9 种热带鱼游过珊瑚，点一下就能投喂。偶尔有鱼冒出一句关于海的小感悟，适合挂着发呆。</p>
+        <span class="go" data-copy="open">打开 →</span>
       </div>
     </a>
     <a class="card" href="./starblocks/">
-      <div class="icon starblocks">⭐</div>
+      <div class="icon starblocks" aria-hidden="true">⭐</div>
       <div>
-        <h2>星块</h2>
-        <p>像素风消除游戏：点击相连的同色方块消除，用闪电、炸弹和倍率块冲高分。有马拉松和 90 秒竞速两种模式，支持键盘和触屏。</p>
-        <span class="go">开始玩 →</span>
+        <h2 data-copy="starblocks">星块</h2>
+        <p data-copy="starblocksDesc">点击相连的同色像素方块，用闪电、炸弹和倍率块冲高分。有马拉松和 90 秒竞速两种模式，支持键盘和触屏。</p>
+        <span class="go" data-copy="play">开始玩 →</span>
       </div>
     </a>
     <a class="card" href="./qrcode/">
@@ -147,9 +182,9 @@
         <svg viewBox="0 0 16 16"><path d="M2 2h5v5H2zM9 2h5v5H9zM2 9h5v5H2zM9 9h2v2H9zM12 9h2v2h-2zM9 12h2v2H9zM12 12h2v2h-2z" fill="#1a1d21"/><path d="M3.5 3.5h2v2h-2zM10.5 3.5h2v2h-2zM3.5 10.5h2v2h-2z" fill="#eaf1fe"/></svg>
       </div>
       <div>
-        <h2>二维码生成器</h2>
-        <p>输入链接或文字实时生成二维码，可调颜色、纠错等级，下载 PNG / SVG。纯本地生成，内容不上传。</p>
-        <span class="go">打开 →</span>
+        <h2 data-copy="qr">二维码生成器</h2>
+        <p data-copy="qrDesc">输入链接或文字实时生成二维码，可调颜色、纠错等级，下载 PNG / SVG。纯本地生成，内容不上传。</p>
+        <span class="go" data-copy="open">打开 →</span>
       </div>
     </a>
   </div>
@@ -158,5 +193,109 @@
     <a href="https://github.com/tititico">github.com/tititico</a>
   </footer>
 </main>
+<script>
+(() => {
+  const picker = document.querySelector('.languages');
+  const description = document.querySelector('meta[name="description"]');
+  const items = document.querySelectorAll('[data-copy]');
+  const languages = { zh: 'zh-CN', ja: 'ja', en: 'en' };
+  const storageKey = 'tititico-home-lang';
+
+  // Keep the original Chinese HTML usable even when scripting is disabled.
+  const zh = { label: picker.getAttribute('aria-label'), description: description.content };
+  for (const el of items) zh[el.dataset.copy] = el.textContent;
+  const copy = {
+    zh,
+    ja: {
+      label: '言語を選択', title: 'tititicoのミニ作品集',
+      intro: '気ままに作ったゲームやツールです。気になるものを開いてみてください。',
+      description: 'tititicoが作ったブラウザゲームやツール、Annie MUのポートフォリオを紹介します。',
+      view: 'ポートフォリオを見る →', open: '開く →', play: '遊ぶ →', only: '中国語のみ',
+      portfolio: 'Annie MUのポートフォリオ',
+      portfolioDesc: 'AI電話システムの開発、業務の自動化、サーバーの構築・運用など、これまでの取り組みを紹介します。',
+      number: '数秘術',
+      numberDesc: '生年月日を入力すると、ライフパスナンバー、九つのマスに現れる線の意味、今年の運勢がわかります。',
+      piggy: 'こぶたを探せ！',
+      piggyDesc: '山積みのスイーツを3つずつそろえて消す3Dパズル。底に隠れたこぶたを見つけよう。',
+      match3: 'マッチ3パズル',
+      match3Desc: '自分の写真をピースにできる8×8のパズル。時間無制限か60秒勝負を選べます。スマホではスワイプで操作できます。',
+      ruleIcon: '謎', rule: '隠れたルール',
+      ruleDesc: 'カードをめくってルールを推理し、全8問のテストに挑戦。毎日新しいルールが登場します。練習は何度でもどうぞ。',
+      christmas: 'メリークリスマス',
+      christmasDesc: '雪と写真のスライドショー、暖炉の音と一緒にクリスマスまでカウントダウン。写真から作ったサンタ帽のキャラクターが、11曲のクリスマスソングや好きな曲に合わせて踊ります。',
+      aquarium: '静かな海の水族館',
+      aquariumDesc: 'サンゴの間を9種類の熱帯魚が泳ぐ3D水族館。タップで餌をあげられます。魚たちがときどき海への思いをつぶやきます。',
+      starblocks: '星のブロック',
+      starblocksDesc: '同じ色のブロックをまとめて消すドット絵パズル。稲妻、爆弾、倍率ブロックで高得点を狙おう。マラソンと90秒のタイムアタックがあり、キーボードとタッチ操作に対応しています。',
+      qr: 'QRコード作成',
+      qrDesc: 'URLやテキストからすぐにQRコードを作成。色や誤り訂正レベルを選んでPNG・SVGで保存できます。入力内容は端末の外に送信されません。'
+    },
+    en: {
+      label: 'Choose a language', title: 'tititico’s projects',
+      intro: 'A few games and tools I made for fun. Pick one to try it out.',
+      description: 'Explore tititico’s browser games and tools, or take a look at Annie MU’s portfolio.',
+      view: 'View portfolio →', open: 'Open →', play: 'Play →', only: 'Chinese only',
+      portfolio: 'Annie MU’s portfolio',
+      portfolioDesc: 'Explore my work on AI phone systems, business automation and self-hosted servers.',
+      number: 'Life Path Number',
+      numberDesc: 'Enter your birthday to find your life path number, explore the lines in your numerology grid and get a reading for this year.',
+      piggy: 'Find the Piglet',
+      piggyDesc: 'Match desserts in threes in this 3D puzzle. Clear the pile to find the piglet hiding underneath.',
+      match3: 'Match 3',
+      match3Desc: 'Use your own photos as tiles on an 8×8 board. Play at your own pace or race the 60-second clock. Swipe to play on mobile.',
+      ruleIcon: '?', rule: 'Hidden Rule',
+      ruleDesc: 'Inspect cards, figure out the rule and put it to the test in eight questions. Try a new rule each day or practice as much as you like.',
+      christmas: 'Merry Christmas',
+      christmasDesc: 'Count down to Christmas with falling snow, a slideshow and a crackling fire. Turn photos into little dancers in Santa hats and watch them dance to 11 carols or your own music.',
+      aquarium: 'Still Sea Aquarium',
+      aquariumDesc: 'Watch nine kinds of tropical fish swim among 3D corals. Tap to feed them and catch an occasional thought about the sea.',
+      starblocks: 'Starblocks',
+      starblocksDesc: 'Clear groups of matching pixel blocks with lightning, bombs and multipliers. Play Marathon or a 90-second sprint with a keyboard or touchscreen.',
+      qr: 'QR Code Generator',
+      qrDesc: 'Turn a link or text into a QR code. Choose colors and error correction, then save a PNG or SVG. Everything stays on your device.'
+    }
+  };
+
+  function setLanguage(lang) {
+    const text = copy[lang];
+    document.documentElement.lang = languages[lang];
+    document.title = text.title;
+    description.content = text.description;
+    picker.setAttribute('aria-label', text.label);
+    for (const button of picker.querySelectorAll('button')) {
+      button.setAttribute('aria-pressed', String(button.dataset.lang === lang));
+    }
+    for (const el of items) el.textContent = text[el.dataset.copy];
+    for (const card of document.querySelectorAll('.card')) {
+      if (card.hasAttribute('data-multilingual')) {
+        card.search = '?lang=' + lang;
+      } else if (text.only) {
+        const note = document.createElement('small');
+        note.textContent = text.only;
+        card.querySelector('.go').append(note);
+      }
+    }
+  }
+
+  const fromLink = new URLSearchParams(location.search).get('lang');
+  let saved;
+  try { saved = localStorage.getItem(storageKey); } catch {}
+  const browserLanguages = (navigator.languages || [navigator.language])
+    .map(locale => locale.toLowerCase().split('-')[0]);
+  const initial = [fromLink, saved, ...browserLanguages].find(lang => Object.hasOwn(languages, lang));
+  setLanguage(initial || 'zh');
+  picker.hidden = false;
+  for (const button of picker.querySelectorAll('button')) {
+    button.addEventListener('click', () => {
+      const lang = button.dataset.lang;
+      setLanguage(lang);
+      try { localStorage.setItem(storageKey, lang); } catch {}
+      const url = new URL(location.href);
+      url.searchParams.set('lang', lang);
+      if (url.protocol !== 'file:') history.replaceState(history.state, '', url);
+    });
+  }
+})();
+</script>
 </body>
 </html>

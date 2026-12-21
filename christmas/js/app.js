@@ -12,23 +12,38 @@
 
   /* ================= i18n ================= */
   const guessLang = () => { const l = (navigator.language || "en").toLowerCase(); return l.startsWith("zh") ? "zh" : l.startsWith("ja") ? "ja" : "en"; };
-  let lang = store.get("lang", guessLang());
+  const linkedLang = new URLSearchParams(location.search).get("lang");
+  const savedLang = store.get("lang", null);
+  let lang = [linkedLang, savedLang].find(l => Object.hasOwn(I18N, l)) || guessLang();
   const t = (k) => (I18N[lang][k] ?? I18N.en[k] ?? k);
   const songName = (s) => s.name[lang] || s.name.en;
   const songSub = (s) => s.user ? t("myMusic") : lang === "en" ? s.performer : `${s.name.en} · ${s.performer}`;
 
   function applyLang() {
     document.documentElement.lang = t("htmlLang");
+    document.title = t("title");
     $$("[data-i18n]").forEach((el) => { el.textContent = t(el.dataset.i18n); });
     $$("[data-i18n-aria]").forEach((el) => { el.setAttribute("aria-label", t(el.dataset.i18nAria)); el.title = t(el.dataset.i18nAria); });
     $$("[data-i18n-ph]").forEach((el) => { el.placeholder = t(el.dataset.i18nPh); });
-    $$(".lang button").forEach((b) => b.classList.toggle("on", b.dataset.lang === lang));
+    $$(".lang button").forEach((b) => {
+      b.classList.toggle("on", b.dataset.lang === lang);
+      b.setAttribute("aria-pressed", String(b.dataset.lang === lang));
+    });
     updateFireButtons(); updateMode(); renderPlaylistSelect(); renderSongs(); updateNow(); updatePlayBtn(); updateCountdown(); updateCaption();
     $("#edit-list").textContent = editing ? t("done") : t("editList");
     resetDeleteBtn(); updateViewButtons();
     dispatchEvent(new Event("xmas:lang"));
   }
-  $$(".lang button").forEach((b) => b.addEventListener("click", () => { lang = b.dataset.lang; store.set("lang", lang); applyLang(); }));
+  $$(".lang button").forEach((b) => b.addEventListener("click", () => {
+    lang = b.dataset.lang;
+    store.set("lang", lang);
+    applyLang();
+    const url = new URL(location.href);
+    if (url.searchParams.has("lang") && url.protocol !== "file:") {
+      url.searchParams.set("lang", lang);
+      history.replaceState(history.state, "", url);
+    }
+  }));
 
   /* ================= garland ================= */
   function buildGarland() {

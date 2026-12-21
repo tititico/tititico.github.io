@@ -62,8 +62,18 @@ function setLanguage(language) {
   try { localStorage.setItem('annie-language', language); } catch {}
   document.dispatchEvent(new CustomEvent('languagechange', {detail:language}));
 }
-document.querySelectorAll('[data-lang]').forEach(button => button.addEventListener('click', () => setLanguage(button.dataset.lang)));
+document.querySelectorAll('[data-lang]').forEach(button => button.addEventListener('click', () => {
+  const language = button.dataset.lang;
+  setLanguage(language);
+  const url = new URL(location.href);
+  if (url.searchParams.has('lang') && url.protocol !== 'file:') {
+    url.searchParams.set('lang', language);
+    history.replaceState(history.state, '', url);
+  }
+}));
 let initialLanguage = 'zh';
 try { const saved = localStorage.getItem('annie-language'); if (Object.hasOwn(translations,saved)) initialLanguage = saved; } catch {}
+const linkedLanguage = new URLSearchParams(location.search).get('lang');
+if (Object.hasOwn(translations, linkedLanguage)) initialLanguage = linkedLanguage;
 setLanguage(initialLanguage);
 document.getElementById('year').textContent = new Date().getFullYear();

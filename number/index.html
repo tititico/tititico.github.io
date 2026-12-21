@@ -847,19 +847,31 @@ function setLang(l) {
   document.documentElement.lang = T.htmlLang;
   document.title = T.docTitle;
   document.querySelectorAll("[data-i18n]").forEach(el => { el.textContent = T[el.dataset.i18n]; });
-  document.querySelectorAll(".lang button").forEach(b => b.classList.toggle("on", b.dataset.lang === l));
+  document.querySelectorAll(".lang button").forEach(b => {
+    b.classList.toggle("on", b.dataset.lang === l);
+    b.setAttribute("aria-pressed", String(b.dataset.lang === l));
+  });
   fillMonths(); fillDays(); showErr();
   if (lastResult) render(lastResult, false);
   try { localStorage.setItem("numerology-lang", l); } catch (e) {}
 }
-document.querySelectorAll(".lang button").forEach(b => b.addEventListener("click", () => setLang(b.dataset.lang)));
+document.querySelectorAll(".lang button").forEach(b => b.addEventListener("click", () => {
+  setLang(b.dataset.lang);
+  const url = new URL(location.href);
+  if (url.searchParams.has("lang") && url.protocol !== "file:") {
+    url.searchParams.set("lang", lang);
+    history.replaceState(history.state, "", url);
+  }
+}));
 
 let initLang = "zh";
 try {
   const saved = localStorage.getItem("numerology-lang");
-  if (saved in I18N) initLang = saved;
+  if (Object.hasOwn(I18N, saved)) initLang = saved;
   else if ((navigator.language || "").toLowerCase().startsWith("ja")) initLang = "ja";
 } catch (e) {}
+const linkedLang = new URLSearchParams(location.search).get("lang");
+if (Object.hasOwn(I18N, linkedLang)) initLang = linkedLang;
 setLang(initLang);
 </script>
 </body>
