@@ -208,7 +208,7 @@ aside {
 .record { color:#c3e3ff; font-size:1.53cqw; gap:.82cqw; padding-top: 1.15cqw; border-top: .17cqw dashed #547cab; }
 .record:hover { color: var(--gold); }
 .record i { width: 2.2cqw; }
-.record canvas { height: 1.48cqw; }
+.record .digits canvas { height: 1.48cqw; }
 .stats { padding-block: 2.1cqw; }
 .meter {
   margin-top: 1cqw; background: #091d32; height: 1.8cqw;
@@ -359,7 +359,7 @@ h2 { margin: 0; font-size: 26px; letter-spacing: .08em; text-shadow: 0 3px #1622
   #score canvas { height:7.2cqw; }
   .record { font-size:3cqw; gap:1.5cqw; padding-top:1.8cqw; }
   .record i { width:4.2cqw; }
-  .record canvas { height:3.1cqw; }
+  .record .digits canvas { height:3.1cqw; }
   .meter { height:2.5cqw; padding:.36cqw; }
   .health .meter::after { inset:.36cqw; }
   #wild,.charge { grid-column: 1 / -1; gap:3cqw; font-size:4.1cqw; padding:1.5cqw 4cqw; }
@@ -384,7 +384,7 @@ h2 { margin: 0; font-size: 26px; letter-spacing: .08em; text-shadow: 0 3px #1622
   aside { grid-template-rows:35cqw 15cqw; font-size:3.9cqw; gap:4cqw 3cqw; }
   .record { font-size:3.4cqw; padding-top:2.5cqw; }
   .digits canvas { height:4cqw; }
-  .record canvas { height:3.2cqw; }
+  .record .digits canvas { height:3.2cqw; }
   footer { font-size:3.6cqw; margin-top:5cqw; }
 }
 @media (pointer:coarse) {
