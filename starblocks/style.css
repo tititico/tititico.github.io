@@ -253,11 +253,14 @@ footer {
   color: #eaf3ff;
   text-shadow: 0 .15em .2em #081f31, 0 0 .6em #0a283e;
 }
-.hint, #help { gap: .74cqw; }
+.hint, .links button { gap: .74cqw; }
 .hint { min-width: 20cqw; }
 .hint i { width: 2.25cqw; }
-#help { padding: .34em 0; }
-#help i { width: 1.91cqw; filter:drop-shadow(0 2px #12233d); }
+.links { display:flex; gap:2cqw; flex:none; }
+.links button { padding: .34em 0; }
+.links i { width: 1.91cqw; filter:drop-shadow(0 2px #12233d); }
+#ranks { color:#ffe690; }
+#ranks i { width:2.12cqw; }
 .keys { gap:.5cqw; color:#deecff; }
 kbd {
   display:inline-grid; place-items:center;
@@ -331,6 +334,87 @@ h2 { margin: 0; font-size: 26px; letter-spacing: .08em; text-shadow: 0 3px #1622
 #actions .primary {
   box-shadow: 0 3px var(--ink), inset 0 3px #fff499, inset 0 -4px #ed9418;
 }
+/* The leaderboard shares the game's dialog and its pause / resume flow. */
+dialog:has(.rankPanel) { width:min(462px,94vw); }
+#popup:has(.rankPanel) .modal { padding:24px clamp(16px,5vw,30px); }
+dialog:has(.rankPanel) #symbol canvas { width:39px; margin-bottom:5px; }
+dialog:has(.rankPanel) #description { margin:15px 0; }
+.rankPanel { font-size:15px; font-weight:700; text-align:left; }
+.rankModes,.rankPeriods,.nameRow,.rankProfile { display:flex; align-items:center; gap:8px; }
+.rankModes {
+  padding:5px; border:2px solid var(--ink); border-radius:11px;
+  background:#0b243e; box-shadow:inset 0 1px #46779e;
+}
+.rankModes button,.rankPeriods button { flex:1; height:36px; border-radius:6px; gap:8px; }
+.rankModes i { width:20px; }
+.rankModes [aria-pressed=true] {
+  color:#16254a; background:linear-gradient(#ffe971,#ffc232);
+  box-shadow:inset 0 2px #fff4a5,inset 0 -3px #d47a20;
+}
+.rankModes [aria-pressed=true] i { filter:brightness(.22); }
+.rankPeriods { gap:0; margin:5px 0 12px; border-bottom:2px solid #3a5e82; }
+.rankPeriods button { color:#bed9f4; position:relative; }
+.rankPeriods [aria-pressed=true] { color:#ffdc62; }
+.rankPeriods [aria-pressed=true]::after {
+  content:""; position:absolute; bottom:-2px; height:3px; left:18%; right:18%;
+  background:var(--gold); border-radius:3px;
+}
+.rankProfile,#rankForm {
+  padding:10px 12px; background:#224971; border:1px solid #538bc0; border-radius:9px;
+}
+.rankProfile { justify-content:space-between; }
+.rankProfile div { display:grid; overflow-wrap:anywhere; }
+#myRank,#nameInfo { font-size:13px; font-weight:500; color:#d2e9ff; }
+#editName,.nameRow button,#rankStatus button,.rankEmpty button {
+  flex:none; padding:5px 10px; color:#ffe584; border-radius:7px;
+  background:#103254; border:1px solid #5087b3; font-size:14px;
+}
+.nameRow { margin:6px 0; justify-content:space-between; }
+.nameRow:last-child { margin:9px 0 0; }
+#nickname {
+  flex:1; min-width:0; color:white; background:#0d2742; padding:8px;
+  border:1px solid #86bcf7; border-radius:6px; font:inherit; font-size:16px; user-select:text;
+}
+#nickname::placeholder { color:#abc7e1; }
+#cancelName { color:#c2e3ff; margin-left:auto; }
+#rankResult {
+  margin-top:16px; border-radius:8px; padding:10px; width:100%;
+  font-weight:bold; font-size:15px; color:#ffdf71; background:#102c49; border:1px solid #538bc0;
+}
+#rankStatus:not(:empty) { font-size:13px; color:#ffd968; margin-top:9px; text-align:center; }
+#rankStatus button { display:inline-flex; margin-left:8px; }
+.rankRow {
+  display:grid; grid-template-columns:50px 1fr auto; align-items:center; gap:7px;
+  padding:8px 12px 8px 0; font-variant-numeric:tabular-nums;
+}
+.rankRow span:first-child { text-align:center; }
+.rankRow span:nth-child(2) { overflow-wrap:anywhere; }
+.rankLabels { font-size:13px; color:#a9ccea; padding-block:10px 5px; }
+#rankList {
+  max-height:clamp(127px,26dvh,254px); overflow:auto; overscroll-behavior:contain;
+  background:#0d2844; border-radius:9px; box-shadow:inset 0 2px #061b30;
+  scrollbar-width:thin; scrollbar-color:#608db8 #102a44;
+}
+#rankList .rankRow+.rankRow { border-top:1px dashed #365675; }
+#rankList .rankRow span:first-child { color:#b5d1f3; }
+#rankList .rankRow:nth-child(1) { color:#ffe380; }
+#rankList .rankRow:nth-child(1) span:first-child { color:#ffda50; }
+#rankList .rankRow:nth-child(2) span:first-child { color:#ecf6ff; }
+#rankList .rankRow:nth-child(3) span:first-child { color:#ffaf69; }
+#rankList .isMe { background:#226080; box-shadow:inset 3px 0 #70f0e0; }
+.rankEmpty {
+  min-height:112px; padding:14px; display:grid; place-content:center;
+  justify-items:center; gap:9px; color:#c0dbf7; font-size:14px; text-align:center;
+}
+.rankNote { margin-top:9px; text-align:center; color:#b5d1ef; font-weight:500; font-size:12px; }
+@media (max-height: 660px) {
+  dialog:has(.rankPanel) #symbol { display:none; }
+  #popup:has(.rankPanel) .modal { padding-block:17px; }
+  dialog:has(.rankPanel) #description { margin:10px 0; }
+  .rankPeriods { margin:2px 0 8px; }
+  .rankProfile { padding-block:6px; }
+  .rankNote { font-size:11px; }
+}
 @media (max-aspect-ratio: 9/10) {
   .sky { background-size: auto 100%; background-position: 72% center; }
   main { width: min(94vw, 720px, 57dvh); }
@@ -371,9 +455,11 @@ h2 { margin: 0; font-size: 26px; letter-spacing: .08em; text-shadow: 0 3px #1622
   .energy canvas { height:5cqw; }
   .energy .meter { height:2.2cqw; }
   footer { margin-top:4cqw; font-size:3.3cqw; }
-  .hint, #help { gap:1.2cqw; }
+  .hint, .links button { gap:1.2cqw; }
+  .links { gap:3cqw; }
   .hint i { width:5.6cqw; }
   #help i { width:4cqw; }
+  #ranks i { width:4.5cqw; }
   .keys { display:none; }
 }
 @media (max-aspect-ratio: 1/2) {

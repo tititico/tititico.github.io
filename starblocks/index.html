@@ -6,11 +6,12 @@
   <meta name="theme-color" content="#09304a">
   <title>星块 · 方块消除</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect x='1' y='1' width='14' height='14' rx='3' fill='%2340a0ff' stroke='%23081426'/%3E%3Cpath d='M8 3.5l1.3 3 3.2.2-2.5 2 .8 3.1L8 10.1l-2.8 1.7.8-3.1-2.5-2 3.2-.2z' fill='%23fff3a0'/%3E%3C/svg%3E">
-  <link rel="stylesheet" href="style.css">
-  <script defer src="engine.js"></script>
+  <link rel="stylesheet" href="style.css?v=rank1">
+  <script defer src="engine.js?v=rank1"></script>
   <script defer src="art.js"></script>
   <script defer src="sound.js"></script>
-  <script defer src="game.js"></script>
+  <script defer src="leaderboard.js?v=rank1"></script>
+  <script defer src="game.js?v=rank1"></script>
 </head>
 <body>
   <div class="sky" aria-hidden="true"></div>
@@ -64,7 +65,10 @@
     <footer>
       <div class="hint"><i data-art="hand"></i><span id="tip">点击相连的同色方块消除</span></div>
       <div class="keys"><kbd>↑</kbd><kbd>←</kbd><kbd>↓</kbd><kbd>→</kbd> 移动 <kbd>空格</kbd> 消除 <kbd>1</kbd><span id="powerKey">万能块</span></div>
-      <button id="help" title="玩法说明 (H)"><i data-art="help"></i>玩法说明</button>
+      <div class="links">
+        <button id="ranks" title="联网排行榜"><i data-art="cup"></i>排行榜</button>
+        <button id="help" title="玩法说明 (H)"><i data-art="help"></i>玩法说明</button>
+      </div>
     </footer>
     <div id="live" class="sr" aria-live="polite"></div>
   </main>
@@ -77,6 +81,39 @@
       <div id="actions"></div>
     </div>
   </dialog>
+  <template id="rankTemplate">
+    <section class="rankPanel">
+      <div class="rankModes" role="group" aria-label="排行模式">
+        <button data-mode="marathon"><i data-art="infinity"></i>马拉松</button>
+        <button data-mode="speed"><i data-art="bolt"></i>竞速</button>
+      </div>
+      <div class="rankPeriods" role="group" aria-label="排行时段">
+        <button data-period="day">今日</button>
+        <button data-period="week">本周</button>
+        <button data-period="all">历史</button>
+      </div>
+      <div class="rankProfile">
+        <div><strong id="myName"></strong><span id="myRank"></span></div>
+        <button id="editName"></button>
+      </div>
+      <form id="rankForm" hidden>
+        <label for="nickname">公开昵称</label>
+        <div class="nameRow">
+          <input id="nickname" maxlength="20" placeholder="1–10 个字" autocomplete="off" spellcheck="false" required>
+          <button type="submit">保存并参榜</button>
+        </div>
+        <div id="nameInfo">可用文字、数字、下划线和短横线。保存后自动提交结算成绩和对局操作，公开昵称和分数。</div>
+        <div class="nameRow">
+          <button id="stopRank" type="button">关闭自动提交</button>
+          <button id="cancelName" type="button">取消</button>
+        </div>
+      </form>
+      <div id="rankStatus" role="status"></div>
+      <div class="rankRow rankLabels"><span>名次</span><span>玩家</span><span>最高分</span></div>
+      <div id="rankList" tabindex="0" aria-label="前 100 名"></div>
+      <div class="rankNote">前 100 名 · 北京时间零点更新日榜，周一更新周榜</div>
+    </section>
+  </template>
   <noscript>请启用 JavaScript 来玩星块。</noscript>
 </body>
 </html>

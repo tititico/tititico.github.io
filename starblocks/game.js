@@ -25,7 +25,7 @@
       catch { canSave = false; }
     }
   }
-  let state = data.games[data.mode] || Engine.create(data.mode);
+  let state = data.games[data.mode] || Leaderboard.create(data.mode);
   data.records ||= {};
   function updateRecords() {
     const m = state.mode;
@@ -320,6 +320,7 @@
   }
 
   function hideDialog() {
+    Leaderboard.detach();
     drawDemo = null;
     popup = '';
     if (dialog.open) dialog.close();
@@ -327,6 +328,7 @@
     displaySound();
   }
   function show(kind,heading,icon,content,options,closable=true) {
+    Leaderboard.detach();
     drawDemo = null;
     countdown = 0;
     popup = kind;
@@ -349,6 +351,7 @@
     const primary = $('actions').lastChild;
     primary.className = 'primary';
     if (!dialog.open) dialog.showModal();
+    dialog.scrollTop = 0;
     primary.focus({preventScroll:true});
   }
   function resultRow(text,value) {
@@ -369,7 +372,9 @@
     };
     const alternate = () => switchMode(fast()?'marathon':'speed');
     const actions = over ? [[fast()?'玩马拉松':'玩竞速',alternate],['再玩一局',newGame]] : [['下一关',next]];
-    show('end',text,over?'cup':bonus?'wild':'flag',rows,actions,false);
+    const ranking = over ? '<button id="rankResult"></button>' : '';
+    show('end',text,over?'cup':bonus?'wild':'flag',rows+ranking,actions,false);
+    if (over) Leaderboard.attachResult(state,ranks);
     if (!silent) Sound.play(over ? 'over' : bonus ? 'perfect' : 'level');
   }
   function boltExample() {
@@ -411,8 +416,10 @@
       '<p><span id="doubleIcon"></span><strong>倍率块</strong>贴着被消除的组时生效，本次得分 ×2 或 ×3，多个倍率相乘。</p>';
     const keys = '<details><summary>键盘操作与存档</summary><p>方向键或 2、4、6、8 移动，空格、回车或 5 消除。1 在光标处放置万能块。P 暂停，R 重开，M 切换声音，H 查看玩法。</p>'+
       '<p>'+(canSave?'两种模式分别在此浏览器自动存档。':'浏览器已禁用本地存储，本次进度仅在此页面保留。')+'</p></details>';
+    const ranking = '<details><summary>联网排行榜</summary><p>两种模式分开排名。设置昵称后，游戏结束时会提交成绩和操作记录供校验。每位玩家每个时段只显示最高分，同分时先提交的在前。断网时可继续玩，恢复联网后自动重试。</p>'+
+      '<p>参榜身份保存在当前浏览器。换设备或清除网站数据会获得新身份。点击「编辑昵称」可以关闭自动提交，已上榜的成绩保留原昵称。</p></details>';
     show('help',(fast()?'竞速':'马拉松')+'玩法','help',
-      '<div class="rules">'+basic+(fast()?speed:marathon)+extras+keys+'</div>',[['知道了',hideDialog]]);
+      '<div class="rules">'+basic+(fast()?speed:marathon)+extras+ranking+keys+'</div>',[['知道了',hideDialog]]);
     if (!fast()) $('wildIcon').append(tileIcon(WILD));
     $('boltIcon').append(tileIcon(BOLT));
     $('bombIcon').append(tileIcon(BOMB));
@@ -426,7 +433,14 @@
       resultRow('单次最高',best.clear+' 分') +
       resultRow(fast()?'单局最多完成棋盘':'最高关卡',fast()?best.level-1:best.level) +
       resultRow('单局最多清盘',best.perfect+' 次');
-    show('records',(fast()?'竞速':'马拉松')+'纪录','cup',rows,[['返回游戏',hideDialog]]);
+    show('records',(fast()?'竞速':'马拉松')+'纪录','cup',rows,[['排行榜',ranks],['返回游戏',hideDialog]]);
+  }
+  function ranks() {
+    if (animation || state.status === 'level') return;
+    const over = state.status === 'over';
+    const buttons = over ? [['返回结算',()=>endRound(true)]] : [['本机纪录',records],['返回游戏',hideDialog]];
+    show('ranks','排行榜','cup',$('rankTemplate').innerHTML,buttons);
+    Leaderboard.mount(state);
   }
   function pause() {
     if (dialog.open || state.status !== 'playing') return;
@@ -451,7 +465,7 @@
       [['取消',() => { hideDialog(); if (prev === 'paused') pause(); }],['重新开始',newGame]]);
   }
   function newGame() {
-    state = Engine.create(state.mode);
+    state = Leaderboard.create(state.mode);
     hideDialog();
     startView();
     if (!fast()) Sound.play('start');
@@ -459,7 +473,7 @@
   function switchMode(mode) {
     if (state.mode === mode) return;
     save();
-    state = data.games[mode] || Engine.create(mode);
+    state = data.games[mode] || Leaderboard.create(mode);
     hideDialog();
     startView();
   }
@@ -485,6 +499,7 @@
   }
   function closePopup() {
     if (popup === 'end') return;
+    if (popup === 'ranks' && state.status === 'over') return endRound(true);
     if (popup === 'restart') $('actions').firstChild.click();
     else hideDialog();
   }
@@ -562,6 +577,7 @@
   $('audio').onclick = toggleSound;
   $('help').onclick = help;
   $('records').onclick = records;
+  $('ranks').onclick = ranks;
   $('close').onclick = closePopup;
   dialog.oncancel = e => { e.preventDefault(); closePopup(); };
   dialog.onclick = e => { if (e.target === dialog) closePopup(); };
@@ -573,7 +589,7 @@
     const k = e.key.length===1 ? e.key.toLowerCase() : e.key;
     if (dialog.open) {
       if (k==='p' && popup==='paused') closePopup();
-      if (k==='Enter' && popup==='end' && !e.repeat) {
+      if (k==='Enter' && popup==='end' && !e.repeat && !e.target.matches('button')) {
         e.preventDefault(); $('actions').lastChild.click();
       }
       return;
@@ -625,6 +641,7 @@
   buildIcons();
   ready = true;
   startView();
+  Leaderboard.flush();
   tickStart = performance.now();
   requestAnimationFrame(frame);
 })();

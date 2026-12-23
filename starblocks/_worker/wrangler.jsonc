@@ -1,0 +1,17 @@
+{
+  "name": "starblocks-leaderboard",
+  "main": "worker.mjs",
+  "compatibility_date": "2025-09-01",
+  "workers_dev": true,
+  "preview_urls": false,
+  "vars": { "GAME_ORIGIN": "https://tititico.github.io" },
+  "d1_databases": [{
+    "binding": "DB",
+    "database_name": "starblocks-leaderboard",
+    "database_id": "3e7735e3-150e-4d81-a603-ed9d1fe2bee1"
+  }],
+  "ratelimits": [
+    { "name": "SUBMITS", "namespace_id": "45370", "simple": { "limit": 12, "period": 60 } },
+    { "name": "READS", "namespace_id": "45371", "simple": { "limit": 90, "period": 60 } }
+  ]
+}

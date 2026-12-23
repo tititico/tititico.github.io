@@ -103,8 +103,19 @@ const Engine = (() => {
     return extras;
   }
 
+  // A saved sfc32 state lets the Worker reproduce every refill from the run ID.
+  function next(rng) {
+    const [a,b,c,d] = rng;
+    const n = (a + b + d) | 0;
+    rng[0] = b ^ (b >>> 9);
+    rng[1] = (c + (c << 3)) | 0;
+    rng[2] = (((c << 21) | (c >>> 11)) + n) | 0;
+    rng[3] = (d + 1) | 0;
+    return (n >>> 0) / 4294967296;
+  }
+
   // Speed keeps the tiles that are left and tops the board up around them.
-  function fill(s, random = Math.random) {
+  function fill(s, random = s.rng ? () => next(s.rng) : Math.random) {
     const speed = s.mode === 'speed';
     const n = speed ? 4 : Math.min(6, 3 + Math.floor((s.level+1)/4));
     const carry = s.board, fresh = [], extras = boosters(s);
@@ -124,18 +135,26 @@ const Engine = (() => {
     return s;
   }
 
-  function create(mode, random) {
-    return fill({
+  function create(mode, random, run) {
+    const s = {
       mode, board:Array(W*H).fill(0), score:0, level:1, hearts:LIVES, wilds:WILDS,
       charge:[0,0,0], time:TIME, goal:GOAL, left:GOAL, best:0, perfect:0,
       turns:0, status:'playing', summary:null
-    }, random);
+    };
+    if (run) {
+      s.run = run;
+      s.rng = run.match(/.{8}/g).map(word => parseInt(word,16));
+      for (let i=0;i<12;i++) next(s.rng);
+      s.moves = [];
+    }
+    return fill(s, random);
   }
 
   function place(s,i) {
     if (s.status !== 'playing' || s.mode !== 'marathon' || !s.wilds ||
         !isColor(s.board[i]) || s.board[i] === WILD) return false;
     s.board[i] = WILD;
+    s.moves?.push(i + W*H);
     s.wilds--;
     s.turns++;
     return true;
@@ -145,6 +164,8 @@ const Engine = (() => {
     if (s.status !== 'playing') return null;
     const match = group(s.board,i);
     if (!match) return null;
+    // Speed stores the elapsed active milliseconds within the current goal.
+    s.moves?.push(i + (s.mode === 'speed' ? Math.floor(TIME - s.time) * W*H : 0));
     const {board,moves} = compact(s.board,match.cells);
     const before = s.score, old = s.board;
     s.board = board;
