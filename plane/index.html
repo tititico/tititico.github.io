@@ -37,7 +37,7 @@ footer{font-size:3.1cqw;color:#91aacc;height:9cqw}label{color:#65f3db}
 @media(orientation:landscape) and (max-height:600px){main{width:76dvh}nav{position:fixed;inset:30% 2vw auto;height:40dvh;pointer-events:none}#pad{pointer-events:auto;flex:none;width:calc(46vw - 38dvh)}#base{left:50%}#bomb{pointer-events:auto}}
 </style>
 <main><header><span><b>◢◢◢</b> 掌上街机</span><div><button id="ranks">🏆 排行</button> <button id="music">♫ 声音开</button> <button id="pause">Ⅱ 暂停</button></div></header>
-<div id="box"><canvas width="256" height="288"></canvas><div id="menu"><div id="sub">S T A R   /   0 1</div><h1>星海突击</h1><div id="btns"><button id="play">▶　开始出击</button><button id="alt">∞ 无限模式</button></div><div id="note">摇杆或拖动战机 · 自动开火 · 收集升级</div><button id="rankLink" hidden></button></div>
+<div id="box"><canvas width="256" height="288"></canvas><div id="menu"><div id="sub">S T A R   /   0 1</div><h1>星海突击</h1><div id="btns"><button id="play">▶　开始出击</button><button id="alt">∞ 无限模式</button></div><div id="note">摇杆或拖动战机 · 自动开火 · 吃道具换武器</div><button id="rankLink" hidden></button></div>
 <div id="rank" hidden><header><span>🏆 排行榜</span><button id="rankClose">关闭</button></header>
 <div class="tabs"><button data-mode="story">战役</button><button data-mode="endless">无限</button></div>
 <div class="tabs"><button data-period="day">今日</button><button data-period="week">本周</button><button data-period="all">历史</button></div>
@@ -51,7 +51,7 @@ footer{font-size:3.1cqw;color:#91aacc;height:9cqw}label{color:#65f3db}
 const $=s=>document.querySelector(s),c=$('canvas'),g=c.getContext('2d'),audio=$('audio'),menu=$('#menu'),play=$('#play'),alt=$('#alt'),pause=$('#pause'),music=$('#music'),bomb=$('#bomb')
 audio.volume=.38
 const K=Math.max(2,Math.min(6,Math.ceil(c.clientWidth*(devicePixelRatio||1)/256)));c.width=256*K;c.height=288*K;g.scale(K,K);g.imageSmoothingEnabled=false
-let sound=true,state='home',mode='story',lap=0,keys={},drag,frame=0,score=0,time=0,cool=0,lives,ammo,power,ship,enemies,shots,bullets,loot,sparks,stage,tick,boss,flash,best={story:0,endless:0}
+let sound=true,state='home',mode='story',lap=0,keys={},drag,frame=0,score=0,time=0,cool=0,lives,ammo,power,weapon,ship,enemies,shots,bullets,loot,sparks,stage,tick,boss,flash,best={story:0,endless:0}
 try{best.story=+localStorage.starBest||0;best.endless=+localStorage.starBestEndless||0}catch{}
 const rand=Math.random,clamp=(x,a,b)=>Math.max(a,Math.min(b,x))
 
@@ -103,9 +103,9 @@ plane(128,137+Math.sin(frame/20)*2,4)
 function sync(){if(sound&&state==='run')audio.play().catch(()=>{});else audio.pause()}
 music.onclick=()=>{sound=!sound;music.textContent=sound?'♫ 声音开':'♫ 声音关';sync()}
 function overlay(title,info,action,other='返回标题'){menu.hidden=false;$('#sub').textContent=mode==='endless'&&state!=='home'?'E N D L E S S':'S T A R   /   0 1';$('h1').textContent=title;$('#note').textContent=info;play.textContent='▶　'+action;alt.textContent=other}
-function toTitle(){$('#rankLink').hidden=true;state='home';mode='story';pause.textContent='Ⅱ 暂停';overlay('星海突击','摇杆或拖动战机 · 自动开火 · 收集升级','开始出击','∞ 无限模式');sync()}
+function toTitle(){$('#rankLink').hidden=true;state='home';mode='story';pause.textContent='Ⅱ 暂停';overlay('星海突击','摇杆或拖动战机 · 自动开火 · 吃道具换武器','开始出击','∞ 无限模式');sync()}
 function toggle(){if(state==='paused')return start();if(state!=='run')return;state='paused';keys={};drag=null;padReset();overlay('已暂停','战机待命','继续游戏','返回标题');pause.textContent='▶ 继续';sync()}
-function newGame(){Rank.begin(mode);score=0;time=0;cool=0;lives=3;ammo=3;power=1;stage=1;lap=0;sparks=[];ship={x:128,y:250,safe:100};nextStage()}
+function newGame(){Rank.begin(mode);score=0;time=0;cool=0;lives=3;ammo=3;power=1;weapon='s';stage=1;lap=0;sparks=[];ship={x:128,y:250,safe:100};nextStage()}
 function start(){if(state==='run')return
 audioOn()
 if(state!=='paused'){if(state==='won'){lap=1;stage=1;ammo++;ship.safe=100;nextStage()}else newGame()}
@@ -154,21 +154,46 @@ else if(k==='t')enemies.push({k,x:30+rand()*196,y:-12,hp:6+Math.round(r*2),v:1.3
 else enemies.push({k,x:50+rand()*156,y:-16,hp:20+Math.round(r*6),v:.45*sp,t:0,drop:true})}
 function fire(x,y,a,v){if(bullets.length<400)bullets.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v})}
 function aim(e,n,v,spread=.26){if(e.y<0)return;let a=Math.atan2(ship.y-e.y,ship.x-e.x);for(let k=-n;k<=n;k++)fire(e.x,e.y,a+k*spread,v)}
+// ---- 武器：散弹 / 激光 / 追踪弹，各 5 级 ----
+// 每发子弹 {x,y,vx,vy,d 伤害,w,h,c 颜色}；pierce 记录已穿过的敌人，home 表示追踪
+const WEAPON={s:{name:'散弹',tag:'散',col:'#80ffff',ink:'#0d3550'},l:{name:'激光',tag:'光',col:'#ff8cff',ink:'#4a1050'},m:{name:'追踪',tag:'追',col:'#ffd166',ink:'#5a3300'}}
+const WEAPON_ORDER=['s','l','m']
+function shoot(p){let lv=power,out=[]
+if(weapon==='s'){if(tick%8)return
+// 1/3/5 发扇形，4 级起两侧加斜射翼弹，5 级中间 7 发
+let n=[1,3,5,5,7][lv-1],gap=lv>=5?.28:.34
+for(let i=0;i<n;i++){let k=i-(n-1)/2;out.push({x:p.x+k*3.5,y:p.y-8,vx:k*gap,vy:-5,d:1,w:lv>=3?3:2,h:6,c:'#80ffff'})}
+if(lv>=4)for(let k of [-1,1])out.push({x:p.x+k*9,y:p.y-2,vx:k*2.4,vy:-4,d:1,w:4,h:4,c:'#d6ffff'})}
+else if(weapon==='l'){if(tick%5)return
+// 穿透光束：1~5 道，3 级起中间一道加粗
+let cols=[[0],[-3,3],[-5,0,5],[-7,-2.5,2.5,7],[-9,-4.5,0,4.5,9]][lv-1]
+for(let x of cols)out.push({x:p.x+x,y:p.y-12,vx:0,vy:-9,d:1,w:lv>=3&&!x?4:2,h:14,c:'#ff8cff',pierce:new Set()})}
+else{if(tick%8===0)out.push({x:p.x,y:p.y-8,vx:0,vy:-5,d:1,w:2,h:6,c:'#ffe9a8'})
+// 追踪弹：1/2/2/3/4 发，3 级起伤害加倍
+if(tick%14===0){let n=[1,2,2,3,4][lv-1];for(let i=0;i<n;i++){let k=n===1?0:i/(n-1)*2-1;out.push({x:p.x+k*10,y:p.y-4,vx:k*1.8,vy:-2.6,d:lv>=3?2:1,w:3,h:5,c:'#ffd166',home:true,life:110})}}}
+if(out.length){shots.push(...out);sfx('shot')}}
+function steer(s){if(!s.target||s.target.hp<=0||s.target.y<0){let best=1e9;s.target=null;for(let e of enemies){let d=Math.hypot(e.x-s.x,e.y-s.y);if(e.y>0&&d<best){best=d;s.target=e}}}
+if(s.target){let a=Math.atan2(s.target.y-s.y,s.target.x-s.x),b=Math.atan2(s.vy,s.vx),turn=Math.atan2(Math.sin(a-b),Math.cos(a-b));b+=clamp(turn,-.16,.16);s.vx=Math.cos(b)*4.6;s.vy=Math.sin(b)*4.6}
+else s.vy=Math.max(s.vy-.2,-5);s.life--}
+function drawShot(s){if(s.home){rect(s.x-1.5,s.y-2.5,3,5,s.c);rect(s.x-.5,s.y+2.5,1,2,frame%4<2?'#ff6856':'#fff281')}
+else if(s.pierce){rect(s.x-s.w/2,s.y,s.w,s.h,s.c);rect(s.x-.5,s.y+1,1,s.h-2,'#fff')}
+else rect(s.x-s.w/2,s.y,s.w,s.h,s.c)}
 function step(){
 frame++;tick++;time++;sky(false)
 let p=ship,r=rank(),bs=Math.min(3.2,1.6+r*.12),done=false,bossAt=mode==='endless'?2700:BOSS_AT[stage-1]
 p.safe--;p.x=clamp(p.x+(stick?stick.x*3.4:3*(+right()-left())),9,247);p.y=clamp(p.y+(stick?stick.y*3.4:3*(+down()-up())),32,277)
-if(tick%8===0){for(let i=1-power;i<power;i++)shots.push({x:p.x+i*4,y:p.y-8,v:i*.34});sfx('shot')}
+shoot(p)
 if(mode==='endless'){if(tick>60&&--cool<=0){let gap=Math.max(20,78-r*4|0),q=rand()
 if(boss||tick>bossAt-90){spawn(q<.5?'d':'g');cool=gap*3}else{spawn(r>=2.5&&q<.1?'h':r>=1.2&&q<.3?'t':r>=.4&&q<.55?'d':'g');cool=gap}}}
 else for(let [a,b,n,k] of SCRIPT[stage-1]){if(lap&&n>1)n=Math.round(n*.8);if(tick>=a&&tick<=b&&(tick-a)%n===0)spawn(k)}
-if(tick===bossAt){let hp=mode==='endless'?Math.min(1000,220+60*(stage-1)):190+Math.round(r*70);boss={k:'B',x:128,y:-20,hp,max:hp,v:.85,t:0,ph:0};enemies.push(boss)}
+if(tick===bossAt){let hp=mode==='endless'?Math.min(1000,220+60*(stage-1)):150+Math.round(r*80);boss={k:'B',x:128,y:-20,hp,max:hp,v:.85,t:0,ph:0};enemies.push(boss)}
 if(tick>bossAt-170&&tick<bossAt&&(bossAt-tick)%45===0)sfx('warn')
-for(let s of shots){s.y-=5;s.x+=s.v;rect(s.x-1,s.y,2,6,'#80ffff')}
+if(stage===1&&!lap&&tick===360)loot.push({x:128,y:20,k:'p',w:rand()*3|0,t:0})
+for(let s of shots){if(s.home)steer(s);s.x+=s.vx;s.y+=s.vy;drawShot(s)}
 for(let e of enemies){
 let q=KIND[e.k],big=e===boss;e.t++
 if(big){if(e.y<58)e.y+=e.v;let half=e.hp<e.max/2,per=Math.max(24,52-(r*5|0));e.x=128+82*Math.sin(e.ph+=(half?1.5:1)/42)
-if(e.t%per===0)aim(e,Math.min(4,2+(r/2|0)),bs)
+if(e.t%per===0)aim(e,r<1?1:Math.min(4,2+(r/2|0)),bs)
 // 半血后加一圈旋转弹幕
 if(half&&e.t%(per*2)===per){let n=Math.min(20,10+2*(r|0));for(let i=0;i<n;i++)fire(e.x,e.y,e.t/37+i*6.283/n,bs*.8)}}
 else if(e.k==='g'){e.y+=e.v;e.x+=Math.sin(e.t/19)*.73;if(e.t===70||r>=3&&e.t===130)aim(e,0,bs)}
@@ -176,24 +201,24 @@ else if(e.k==='d'){e.x+=e.vx;e.y+=e.vy;if(r>=2&&e.t===45)aim(e,0,bs)}
 else if(e.k==='t'){if(e.y<e.stop)e.y+=e.v;else{e.hold??=e.t;if(e.t>e.hold+330)e.y+=e.v;else{let m=(e.t-e.hold)%Math.max(60,100-(r*5|0));if(m===20||m===30||m===40)aim(e,0,bs)}}}
 else{e.y+=e.v;e.x+=Math.sin(e.t/40)*.4;if(e.t%Math.max(55,110-(r*6|0))===40)aim(e,1,bs,.3)}
 sprite(e.x,e.y,q.art,q.z||1,e.hit-->0?WHITE:big?BOSSPAL:PAL[(stage-1)%3])
-for(let s of shots)if(Math.abs(s.x-e.x)<q.hw&&Math.abs(s.y-e.y)<q.hh){s.y=-60;e.hp--;e.hit=2}
+for(let s of shots)if(s.y>-50&&!s.pierce?.has(e)&&Math.abs(s.x-e.x)<q.hw+s.w/2&&Math.abs(s.y-e.y)<q.hh){e.hp-=s.d;e.hit=2;if(s.pierce)s.pierce.add(e);else s.y=-60}
 if(e.hp<=0){explode(e,big?60:e.k==='h'?26:12,big?9:e.k==='h'?6:4);score+=q.pts*(lap+1);sfx(big?'big':'boom')
 // 重型机被击毁时散射一圈子弹（被脉冲弹炸掉的不散射）
 if(e.k==='h'&&flash<=0){let n=Math.min(16,8+2*(r|0));for(let i=0;i<n;i++)fire(e.x,e.y,i*6.283/n,bs*.8)}
-if(e.drop)loot.push({x:e.x,y:e.y,k:e.k==='h'&&lives<5&&rand()<.3?'h':'p'})
+if(e.drop)loot.push({x:e.x,y:e.y,k:e.k==='h'&&lives<5&&rand()<.3?'h':'p',w:rand()*3|0,t:0})
 if(big)done=true}
 else if(Math.hypot(p.x-e.x,p.y-e.y)<q.r)hit()
 }
-enemies=enemies.filter(e=>e.hp>0&&e.y<305&&e.x>-90&&e.x<346);shots=shots.filter(s=>s.y>0)
+enemies=enemies.filter(e=>e.hp>0&&e.y<305&&e.x>-90&&e.x<346);shots=shots.filter(s=>s.y>-16&&s.y<300&&s.x>-10&&s.x<266&&(s.life??1)>0)
 for(let b of bullets){b.x+=b.vx;b.y+=b.vy;rect(b.x-2,b.y-2,5,5,'#ff5474');rect(b.x-1,b.y-1,3,3,'#fff395');if(Math.hypot(p.x-b.x,p.y-b.y)<5)hit()}
 bullets=bullets.filter(b=>b.y<295&&b.x>-5&&b.x<261&&b.y>-30)
-for(let a of loot){a.y+=1.35;let life=a.k==='h';rect(a.x-6,a.y-7,13,13,life?'#ff7991':'#5affcd');txt(life?'♥':'↑',a.x,a.y+4,life?'#5a1030':'#152d54',life?10:12)
-if(Math.hypot(p.x-a.x,p.y-a.y)<15){if(life)lives++;else if(power<3)power++;else score+=500;sfx('pick');a.y=320}}
+for(let a of loot){a.y+=1.35;let life=a.k==='h',kind=WEAPON_ORDER[(a.w+(a.t++/90|0))%3],look=WEAPON[kind];rect(a.x-6,a.y-7,13,13,life?'#ff7991':look.col);txt(life?'♥':look.tag,a.x,a.y+4,life?'#5a1030':look.ink,10)
+if(Math.hypot(p.x-a.x,p.y-a.y)<15){if(life)lives++;else if(kind!==weapon){weapon=kind;power=Math.min(5,power+1)}else if(power<5)power++;else score+=500;sfx('pick');a.y=320}}
 loot=loot.filter(a=>a.y<300)
 for(let s of sparks){rect(s.x+=s.vx,s.y+=s.vy,2,2,s.t-->10?'#ffef90':'#ff6150')}sparks=sparks.filter(s=>s.t>0)
 if(p.safe<0||frame%6<4)plane(p.x,p.y,1)
 if(flash-->0)rect(0,0,256,288,'#92fff960')
-rect(0,0,256,19,'#081329');txt(mode==='endless'?'波次 '+stage:(lap?'二周 ':'关卡 ')+stage,24,13);txt('♥ '+lives,64,13,'#ff7991');txt('火力 '+power,104,13,'#55fff4');txt('弹 '+ammo,149,13,'#ffd165');txt(String(score).padStart(7,'0'),217,13)
+rect(0,0,256,19,'#081329');txt(mode==='endless'?'波次 '+stage:(lap?'二周 ':'关卡 ')+stage,24,13);txt('♥ '+lives,64,13,'#ff7991');txt(WEAPON[weapon].tag+' Lv'+power,104,13,WEAPON[weapon].col);txt('弹 '+ammo,149,13,'#ffd165');txt(String(score).padStart(7,'0'),217,13)
 if(boss)rect(0,19,256*Math.max(0,boss.hp)/boss.max,3,'#ff5689')
 if(tick<85)txt(mode==='endless'?'第 '+stage+' 波':(lap?'二周目 · ':'')+NAMES[stage-1],128,135,'#ffefa4',16)
 if(tick>bossAt-170&&tick<bossAt&&tick%30<20)txt('警告 · 强敌接近',128,120,'#ff6a80',13)
