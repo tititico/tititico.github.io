@@ -26,23 +26,15 @@
 - 参榜身份是浏览器里随机生成的一串编号，服务器只保存它的哈希值。换浏览器或清除网站数据会变成新身份。公开榜单只显示名次、昵称和分数。
 - 点「不参榜」会停止自动提交，已经上榜的成绩保留。
 
-导入 VOID LANCER 后玩的是那款游戏本身，不参与排行榜。
-
-## 导入 VOID LANCER
-
-页面底部「导入 VOID LANCER」可以载入开源 NES 游戏 [VOID LANCER](https://github.com/Riyoway/void-lancer-nes) v1.0.0 的 `.nes` 文件，用内置的 jsnes 模拟器运行，界面文字会叠加中文翻译。ROM 需要自己按 VOID LANCER 仓库的说明构建，本页面不附带。
-
 ## 文件
 
 - `game.template.html`：游戏源码。
-- `build.py`：把 jsnes、许可证和背景音乐嵌进模板，生成 `index.html`。改完模板后运行 `python build.py`。
+- `build.py`：把背景音乐嵌进模板，生成 `index.html`。改完模板后运行 `python build.py`。
 - `verify.py`：用 Playwright 做的冒烟测试。
 - `_worker/`：排行榜后端（Cloudflare Worker + D1），包含建表脚本、配置和测试。在 `_worker` 下用 Node.js 24 运行 `node --test worker.test.mjs`，修改后用 `npx wrangler deploy` 部署。
-- `lib/`、`upstream/`：jsnes 1.2.1、背景音乐和 VOID LANCER 的生成素材，只在构建和测试时用到，不需要上传。
+- `lib/battle-64k.mp3`：构建时嵌入的背景音乐，不需要单独上传。
 
 ## 许可
 
 - 背景音乐：Sorth《Lava Dungeon Battle (8-bit)》，[OpenGameArt](https://opengameart.org/content/lava-dungeon-battle)，CC0。
-- [jsnes](https://github.com/bfirsh/jsnes) 1.2.1：Apache License 2.0。
-- VOID LANCER：MIT License。
-- 以上许可证全文都附在 `index.html` 末尾的注释里。
+- 出处也写在 `index.html` 末尾的注释里。
