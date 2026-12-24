@@ -1,0 +1,17 @@
+{
+  "name": "plane-leaderboard",
+  "main": "worker.mjs",
+  "compatibility_date": "2025-09-01",
+  "workers_dev": true,
+  "preview_urls": false,
+  "vars": { "GAME_ORIGIN": "https://tititico.github.io" },
+  "d1_databases": [{
+    "binding": "DB",
+    "database_name": "plane-leaderboard",
+    "database_id": "be3d948c-f074-4bc7-b9bf-9ad140b8691d"
+  }],
+  "ratelimits": [
+    { "name": "WRITES", "namespace_id": "45372", "simple": { "limit": 20, "period": 60 } },
+    { "name": "READS", "namespace_id": "45373", "simple": { "limit": 90, "period": 60 } }
+  ]
+}

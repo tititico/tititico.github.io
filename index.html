@@ -82,6 +82,7 @@
   .icon.christmas { background: linear-gradient(135deg, #13392d, #1d4d3c); }
   .icon.aquarium { background: linear-gradient(160deg, #0a4b55, #03151b); }
   .icon.starblocks { background: linear-gradient(160deg, #123a5c, #04101f); }
+  .icon.plane { background: linear-gradient(160deg, #27386e, #070d26); }
   .icon.qrcode { background: #eaf1fe; }
   .icon.qrcode svg { width: 28px; height: 28px; }
   .card > div:last-child { align-self: stretch; display: flex; flex-direction: column; min-width: 0; }
@@ -177,6 +178,14 @@
         <span class="go" data-copy="play">开始玩 →</span>
       </div>
     </a>
+    <a class="card" href="./plane/">
+      <div class="icon plane" aria-hidden="true">🚀</div>
+      <div>
+        <h2 data-copy="plane">星海突击</h2>
+        <p data-copy="planeDesc">竖版像素射击：三关战役打首领，或在无限模式里坚持到最后。手机摇杆、键盘都能玩，有联网排行榜。</p>
+        <span class="go" data-copy="play">开始玩 →</span>
+      </div>
+    </a>
     <a class="card" href="./qrcode/">
       <div class="icon qrcode" aria-hidden="true">
         <svg viewBox="0 0 16 16"><path d="M2 2h5v5H2zM9 2h5v5H9zM2 9h5v5H2zM9 9h2v2H9zM12 9h2v2h-2zM9 12h2v2H9zM12 12h2v2h-2z" fill="#1a1d21"/><path d="M3.5 3.5h2v2h-2zM10.5 3.5h2v2h-2zM3.5 10.5h2v2h-2z" fill="#eaf1fe"/></svg>
@@ -227,6 +236,8 @@
       aquariumDesc: 'サンゴの間を9種類の熱帯魚が泳ぐ3D水族館。タップで餌をあげられます。魚たちがときどき海への思いをつぶやきます。',
       starblocks: '星のブロック',
       starblocksDesc: '同じ色のブロックをまとめて消すドット絵パズル。稲妻、爆弾、倍率ブロックで高得点を狙おう。マラソンと90秒のタイムアタックがあり、キーボードとタッチ操作に対応しています。',
+      plane: '星海突撃',
+      planeDesc: '縦スクロールのドット絵シューティング。3ステージのボス戦か、エンドレスモードでどこまで耐えられるか挑戦。スマホのスティックとキーボードに対応し、オンラインランキング付き。',
       qr: 'QRコード作成',
       qrDesc: 'URLやテキストからすぐにQRコードを作成。色や誤り訂正レベルを選んでPNG・SVGで保存できます。入力内容は端末の外に送信されません。'
     },
@@ -251,6 +262,8 @@
       aquariumDesc: 'Watch nine kinds of tropical fish swim among 3D corals. Tap to feed them and catch an occasional thought about the sea.',
       starblocks: 'Starblocks',
       starblocksDesc: 'Clear groups of matching pixel blocks with lightning, bombs and multipliers. Play Marathon or a 90-second sprint with a keyboard or touchscreen.',
+      plane: 'Star Sea Strike',
+      planeDesc: 'A vertical pixel shooter. Fight through three stages and their bosses, or see how long you last in Endless. Play with a touch stick or keyboard, with online leaderboards.',
       qr: 'QR Code Generator',
       qrDesc: 'Turn a link or text into a QR code. Choose colors and error correction, then save a PNG or SVG. Everything stays on your device.'
     }

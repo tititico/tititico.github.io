@@ -20,11 +20,12 @@
 | 圣诞快乐 | 圣诞小网页：飘雪、圣诞照片轮播和圣诞节倒计时，11 首圣诞歌曲播放器（可建自己的播放列表，也能上传自己的音乐），壁炉视频、柴火噼啪声和温馨模式，还能上传照片做成戴圣诞帽、跟着音乐跳舞的「圣诞小伙伴」（照片和音乐只存在自己的浏览器里）。支持中文 / 日本語 / English。 | [/christmas/](https://tititico.github.io/christmas/) |
 | 静海 · 水族箱 | 3D 网页水族箱：9 种共 32 条热带鱼，点击投喂会游过来抢食，偶尔有鱼冒出一句关于海的小感悟。 | [/aquarium/](https://tititico.github.io/aquarium/) |
 | 星块 | 像素风方块消除：点击相连的同色方块消除，闪电清一整行、炸弹炸一圈、倍率块让得分翻倍。有马拉松和 90 秒竞速两种模式，画面和音乐都用代码实时生成。 | [/starblocks/](https://tititico.github.io/starblocks/) |
+| 星海突击 | 竖版像素射击：三关战役打首领，通关后可挑战二周目；无限模式里敌人越来越多，看能坚持多久。手机摇杆、键盘都能玩，有联网排行榜。 | [/plane/](https://tititico.github.io/plane/) |
 | 二维码生成器 | 输入链接或文字实时生成二维码，可调颜色、纠错等级，下载 PNG / SVG。 | [/qrcode/](https://tititico.github.io/qrcode/) |
 
 ## 说明
-- 全部是纯静态网页（HTML / CSS / JavaScript），没有后端，也不需要构建，用 GitHub Pages 直接发布。
-- 所有计算都在浏览器里完成，不收集、不上传任何数据。成绩、设置之类的只保存在玩家自己的浏览器里。
+- 全部是纯静态网页（HTML / CSS / JavaScript），不需要构建，用 GitHub Pages 直接发布。
+- 游戏都在浏览器里运行，成绩、设置之类的保存在玩家自己的浏览器里。只有星块和星海突击的联网排行榜例外：设置昵称参榜后，成绩会提交到 Cloudflare Worker，存进 Cloudflare D1。后端代码在各自文件夹的 `_worker/` 里。
 - 抓小猪和水族箱用到的 3D 库（three.js）分别从 jsDelivr 和 unpkg 加载，暗规则、圣诞快乐等页面的字体从 Google Fonts 加载，所以这些需要联网；字体加载不了时会换成系统字体，不影响使用。
 
 ## 目录结构
@@ -37,6 +38,7 @@ hidden-rule/    暗规则
 christmas/      圣诞快乐
 aquarium/       静海 · 水族箱
 starblocks/     星块
+plane/          星海突击
 qrcode/         二维码生成器
 ```
 
